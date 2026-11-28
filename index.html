@@ -1443,54 +1443,142 @@ body {isolation:isolate;background:var(--paper)}
 @media(max-width:1100px),(prefers-reduced-motion:reduce) {#weatherBackdrop {display:none!important}}
 </style>
 <style id="vai-glass-surface">
-
-/* Translucent weather workspace. Map imagery and data charts stay solid. */
+/* Frosted glass: one blur per outer surface, solid scientific views. */
 :root {
-  --glass-surface: rgba(255,255,255,.84);
-  --glass-inset: rgba(237,243,250,.36);
-  --glass-control: rgba(236,242,249,.53);
-  --glass-menu: rgba(255,255,255,.95);
-  --glass-border: rgba(107,137,174,.30);
-  --glass-top: rgba(255,255,255,.66);
+  --glass-surface:rgba(247,250,255,.70);
+  --glass-inset:rgba(255,255,255,.16);
+  --glass-control:rgba(255,255,255,.35);
+  --glass-menu:rgba(247,250,255,.97);
+  --glass-border:rgba(108,133,161,.32);
+  --glass-top:rgba(255,255,255,.85);
+  --glass-sheen:rgba(255,255,255,.25);
+  --glass-shadow:rgba(29,52,82,.08);
 }
 :root[data-theme="dark"] {
-  --glass-surface: rgba(20,29,42,.80);
-  --glass-inset: rgba(105,139,184,.065);
-  --glass-control: rgba(105,139,184,.12);
-  --glass-menu: rgba(20,29,42,.96);
-  --glass-border: rgba(151,177,215,.19);
-  --glass-top: rgba(211,228,255,.075);
+  --glass-surface:rgba(25,35,49,.58);
+  --glass-inset:rgba(185,210,255,.045);
+  --glass-control:rgba(180,205,241,.085);
+  --glass-menu:rgba(23,33,48,.97);
+  --glass-border:rgba(178,202,236,.23);
+  --glass-top:rgba(228,240,255,.16);
+  --glass-sheen:rgba(210,228,255,.045);
+  --glass-shadow:rgba(0,0,0,.16);
 }
-/* These four surfaces see the same viewport-wide weather scene. No child
-   applies another blur layer, and foreground text always remains opaque. */
 .bar,.mapwrap,.panel,.time {
-  background:var(--glass-surface);
+  background:linear-gradient(155deg,var(--glass-sheen),transparent 54%),var(--glass-surface);
   border-color:var(--glass-border);
-  box-shadow:inset 0 1px 0 var(--glass-top);
-  -webkit-backdrop-filter:blur(4px);
-  backdrop-filter:blur(4px);
+  box-shadow:inset 0 1px 0 var(--glass-top),0 4px 16px var(--glass-shadow);
+  -webkit-backdrop-filter:blur(11px) saturate(135%);
+  backdrop-filter:blur(11px) saturate(135%);
 }
-.atlas-index,.layers,.tools,.legend,.psl,.tabs,.pane {background:transparent;}
-.hero,.facts div {background:var(--glass-inset);border-color:var(--glass-border);box-shadow:none;}
+.atlas-index,.layers,.tools,.legend,.psl,.tabs,.pane {background:transparent;box-shadow:none;}
+.hero,.facts div {background:transparent;border-color:var(--glass-border);box-shadow:none;}
 .seg,.bar-end .ib,.tag,.tctl .ib {background:var(--glass-control);border-color:var(--glass-border);box-shadow:none;}
 .seg button[aria-pressed="true"],.layers button[aria-pressed="true"] {background:var(--glass-control);}
 .tools .ib:hover,.bar-end .ib:hover,.tctl .ib:hover {background:var(--glass-control);}
 .pop {background:var(--glass-menu);border-color:var(--glass-border);}
-/* Opaque scientific views: neither weather particles nor glass blur can
-   show through the forecast map, timeline plot, or detailed chart. */
 #map,.leaflet-container {background:var(--mapbg);}
-.chart,#chart {background:var(--panel-2);}
-.track {background:var(--panel-2);}
-/* Background weather is already disabled at small widths and for reduced
-   motion; use the ordinary solid surfaces there to avoid unnecessary GPU work. */
+.chart,#chart,.track {background:var(--panel-2);}
 @media(max-width:1100px),(prefers-reduced-motion:reduce) {
-  .bar,.mapwrap,.panel,.time {background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none;}
+  .bar,.mapwrap,.panel,.time {background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;}
 }
-@media(max-width:980px),(max-width:1024px) and (orientation:portrait) {
-  .hero,.facts div {background:transparent;}
-}
-@supports not ((backdrop-filter:blur(4px)) or (-webkit-backdrop-filter:blur(4px))) {
+@supports not ((backdrop-filter:blur(11px)) or (-webkit-backdrop-filter:blur(11px))) {
   .bar,.mapwrap,.panel,.time {background:var(--glass-menu);}
+}
+</style>
+<style id="vai-expanded-workspace">
+/* Expanded workspace. The page-wide weather animation and glass palette are unchanged. */
+:root { --workspace-gutter: clamp(14px,2vw,38px); --workspace-gap: 14px; }
+.stage,.time {box-sizing:border-box;min-width:0}
+@media (min-width:981px) and (orientation:landscape), (min-width:1025px) {
+  .app {display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;height:100dvh;width:100%;}
+  .stage {width:calc(100% - 2 * var(--workspace-gutter));max-width:none;margin:0 auto;padding:12px 0 10px;gap:var(--workspace-gap);grid-template-columns:minmax(0,1fr) minmax(340px,31%);grid-template-rows:minmax(0,1fr);align-items:stretch;}
+  .mapwrap,.panel {height:100%;min-height:0;min-width:0;border-radius:12px;}
+  .mapwrap {grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr) auto;}
+  #map {width:100%;height:100%;min-height:0;}
+  .atlas-index {padding:7px 14px;font-size:11px;font-weight:500;letter-spacing:.02em;}
+  .layers {padding-inline:8px;gap:0;align-items:stretch;}
+  .layers button {padding:0 clamp(10px,1vw,17px);min-height:45px;font-size:13px;font-weight:600;gap:8px;}
+  .tools .ib,.tools .ib:last-of-type {width:43px;height:45px;min-height:45px;}
+  .legend {padding:9px 14px 10px;}
+  .legend h3 {font-size:13px;}
+  .legend p {font-size:11.5px;line-height:1.4;}
+  .panel .psl {padding:15px 18px 4px;font-size:12px;font-weight:500;color:var(--ink2);}
+  .panel .tabs {padding:0 18px;gap:24px;flex:none;}
+  .tabs button {flex:0 1 auto;min-height:40px;padding:9px 0 10px;font-size:13px;}
+  .pane {padding:18px;scrollbar-gutter:stable;}
+  .pt-head h2 {font-size:clamp(23px,1.5vw,29px);margin:0 0 5px;line-height:1.2;}
+  .pt-head p {font-size:12px;}
+  /* One compact forecast summary instead of a stack of nested cards. */
+  .hero {margin:13px 0 0;padding:10px 0 15px;border:0;border-bottom:1px solid var(--glass-border);border-radius:0;background:transparent;grid-template-columns:minmax(0,1fr) auto;gap:12px;}
+  .hero .big {font-size:clamp(44px,3.4vw,58px);line-height:1;}
+  .hero .dirline {font-size:13px;margin-top:6px;}
+  .hero .cap {font-size:12px;margin-top:5px;line-height:1.45;}
+  .rose {width:76px;height:76px;}
+  .facts {gap:0;margin:0;grid-template-columns:repeat(2,minmax(0,1fr));}
+  .facts div {min-height:0;padding:11px 12px 11px 0;gap:5px;border:0;border-bottom:1px solid var(--glass-border);border-radius:0;background:transparent;justify-content:flex-start;}
+  .facts div:not(.wide):nth-child(even) {padding-right:12px;}
+  .facts dt {font-size:12px;font-weight:500;line-height:1.35;}
+  .facts dd {font-size:23px;line-height:1.2;}
+  .facts dd small {font-size:11px;}
+  .facts .aqicard {margin:10px 0 0;padding:8px 12px;border:0;border-left:3px solid var(--aqc)!important;border-radius:4px;background:var(--glass-inset);min-height:0;}
+  .aqicard p {font-size:11.5px;line-height:1.4;}
+  .sub {margin:18px 0 8px;}
+  .chart {border-radius:8px;}
+  .time {width:calc(100% - 2 * var(--workspace-gutter));max-width:none;margin:0 auto 12px;min-height:65px;padding:8px 14px;gap:14px;border-radius:10px;}
+  .tnow {min-width:102px;width:auto;}
+  .tnow strong {font-size:26px;}
+  .track {min-width:0;}
+}
+@media (min-width:981px) and (max-width:1280px) and (orientation:landscape) {
+ :root {--workspace-gutter:14px;--workspace-gap:10px;}
+ .stage {grid-template-columns:minmax(0,1fr) 330px;}
+ .layers button {font-size:12px;padding-inline:8px;gap:6px;}
+ .tools .ib,.tools .ib:last-of-type {width:36px;}
+ .pane {padding:14px;}
+}
+@media (min-width:981px) and (max-height:620px) and (orientation:landscape) {
+ .stage {padding-block:7px;}
+ .time {min-height:54px;padding-block:5px;margin-bottom:7px;}
+ .panel .psl {padding-top:9px;}
+ .panel .tabs button {min-height:34px;padding-block:6px;}
+ .pane {padding-block:12px;}
+ .atlas-index {padding-block:4px;}
+ .layers button,.tools .ib,.tools .ib:last-of-type {min-height:38px;height:38px;}
+ .legend {padding-block:5px;}
+}
+@media (max-width:980px), (max-width:1024px) and (orientation:portrait) {
+ .stage {width:100%;max-width:100%;margin:0;padding-inline:10px;}
+ .mapwrap,.panel {width:100%;max-width:100%;}
+ .time {width:100%;max-width:100%;margin:0;}
+}
+@media (max-width:540px) {.stage {padding-inline:7px;}}
+</style>
+<style id="vai-workspace-polish">
+/* Balanced workspace spacing and a quiet scientific reading hierarchy. */
+@media (min-width:981px) and (orientation:landscape), (min-width:1025px) {
+  .bar {padding-inline:var(--workspace-gutter);}
+  .mapwrap,.panel,.time {box-shadow:inset 0 1px 0 var(--glass-top),0 4px 16px var(--glass-shadow);}
+  .mapwrap,.panel {border-radius:12px;}
+  .panel .tabs {border-color:var(--glass-border);}
+  .atlas-index,.layers,.tools,.legend {border-color:var(--glass-border);}
+  .hero .big small {font-size:20px;}
+  .facts .aqicard {border-bottom:1px solid var(--glass-border);background:transparent;border-radius:0;padding-bottom:10px;}
+  .facts dd {font-weight:650;}
+  .pt-head p,.hero .cap,.facts dt,.aqicard p {font-weight:400;}
+  .legend:not(:has(.aqibar)) {display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,45%);grid-template-rows:auto auto;column-gap:18px;row-gap:3px;align-items:center;}
+  .legend:not(:has(.aqibar)) h3 {grid-column:1;grid-row:1;justify-content:flex-start;align-items:baseline;}
+  .legend:not(:has(.aqibar)) .rampbar {grid-column:2;grid-row:1;margin:0;}
+  .legend:not(:has(.aqibar)) .lticks {grid-column:2;grid-row:2;margin:0;}
+  .legend:not(:has(.aqibar)) p {grid-column:1;grid-row:2;margin:0;}
+  .legend:has(.aqibar) {display:grid;grid-template-columns:minmax(0,1fr);}
+  .legend .aqinames span {font-size:10px;line-height:1.25;}
+}
+@media(max-width:1100px),(prefers-reduced-motion:reduce){.mapwrap,.panel,.time {box-shadow:none;}}
+@media (max-width:980px), (max-width:1024px) and (orientation:portrait) {
+  .stage {gap:10px;}
+  .panel .psl {color:var(--ink2);font-weight:500;}
+  .facts .aqicard {border-bottom:1px solid var(--line);border-radius:0;background:transparent;}
 }
 </style>
 </head>
