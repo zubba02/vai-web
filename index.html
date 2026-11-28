@@ -1309,6 +1309,127 @@ button,input,select{font-family:var(--font)}
 @media(max-width:700px){.mapwrap{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto auto}.atlas-index{grid-column:1;grid-row:1}.layers{grid-column:1;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0}.layers button{justify-content:flex-start;padding:8px 12px}.tools{grid-column:1;grid-row:3;justify-content:flex-end;border-left:0}.tools .ib{width:44px}.pop{max-width:calc(100vw - 48px)}#map{grid-column:1;grid-row:4;height:clamp(300px,52svh,540px)}.legend{grid-column:1;grid-row:5}.time{grid-template-columns:auto minmax(0,1fr);grid-template-areas:'ctl now' 'track track';gap:5px 10px}.tnow{justify-self:end;text-align:right}.track{height:38px}.spark{height:18px}.ticks{top:22px;height:16px}.thumb{bottom:13px}.hero{grid-template-columns:minmax(0,1fr) auto}.rose{width:65px;height:65px}}
 @media(max-width:350px){.stage{padding-inline:7px}.facts{grid-template-columns:1fr}.layers button{font-size:11px}.hero .big{font-size:42px}}
 </style>
+
+<style id="vai-touch-layout">
+/* Touch layout: retain the desktop design and scientific colour scales. */
+@media (max-width:980px), (max-width:1024px) and (orientation:portrait) {
+ html,body {height:auto;min-height:100%;overflow:visible}
+ body {padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
+ .app {display:block;height:auto;min-height:100svh}
+ .bar {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:12px 14px;min-height:0}
+ .brand {grid-column:1;grid-row:1;min-width:0;gap:9px}
+ .brand-lockup {min-width:0;white-space:normal}
+ .brand-kicker {font-size:11px;line-height:1.35;white-space:normal}
+ .brand svg {flex:none;width:24px;height:24px}
+ .bar-end {display:contents}
+ #themeBtn {grid-column:2;grid-row:1;justify-self:end;width:44px;height:44px}
+ .bar-pick {grid-column:1;grid-row:2;order:0;min-width:0;border-top:0;padding:0}
+ .runbox {border:0;padding:0;min-height:0;white-space:normal;flex-wrap:wrap;font-size:12px;gap:3px;line-height:1.35}
+ .runbox small {font-size:11px}
+ #units {grid-column:2;grid-row:2;justify-self:end;flex:none;border-radius:7px}
+ .seg button {min-width:0;min-height:44px;padding:7px 10px;font-size:12px}
+ .run,.tag {display:none}
+ .stage {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:10px 10px 0}
+ .mapwrap {grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto auto;min-height:0;height:auto;overflow:visible;border-radius:10px}
+ .layers {grid-column:1;grid-row:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;border:0;border-bottom:1px solid var(--line);border-radius:10px 10px 0 0;overflow:hidden}
+ .layers button {min-height:46px;min-width:0;padding:8px 9px;justify-content:center;gap:7px;font-size:13px;line-height:1.2;border:0;border-bottom:2px solid transparent;white-space:normal;text-align:left}
+ .layers button:nth-child(n) {border-right:0}
+ .layers button[aria-pressed="true"] {border-bottom-color:var(--sea);background:var(--panel-2)}
+ .layers button i {flex:none;width:11px;height:11px}
+ #map {grid-column:1;grid-row:2;height:clamp(310px,54svh,620px);min-height:310px;position:relative;inset:auto;width:100%;z-index:1}
+ .tools {grid-column:1;grid-row:3;position:relative;inset:auto;display:flex;justify-content:flex-end;align-items:center;gap:0;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);z-index:950}
+ .tools .ib,.tools .ib:last-of-type {width:48px;height:46px;min-height:46px;border-left:1px solid var(--line);border-radius:0}
+ .pop {top:100%;right:4px;max-width:calc(100vw - 36px);max-height:min(360px,50svh);width:280px;overscroll-behavior:contain}
+ .pop label {min-height:36px}.pop input[type=range] {min-height:32px}
+ .legend {grid-column:1;grid-row:4;padding:12px;min-width:0;width:auto;border:0;border-radius:0}
+ .legend p {font-size:12px;line-height:1.45}.rampbar {height:8px}
+ .atlas-index {grid-column:1;grid-row:5;border:0;border-top:1px solid var(--line);border-radius:0 0 10px 10px;padding:7px 12px;font-size:10px;font-weight:500;letter-spacing:0}
+ .panel {min-height:0;overflow:visible;border-radius:10px;order:2}
+ .psl {padding:14px 14px 6px;font-size:13px;font-weight:600}
+ .tabs {padding:0 14px;gap:20px}
+ .tabs button {flex:0 1 auto;min-height:44px;padding:9px 0;font-size:13px}
+ .pane {padding:16px 14px 22px;overflow:visible}
+ .pt-head h2 {font-size:24px;line-height:1.25}
+ .hero {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:13px 0;margin:12px 0 3px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+ .hero .big {font-size:clamp(44px,8vw,56px);line-height:1.1}
+ .hero .big small {font-size:18px}.hero .cap {font-size:12px;line-height:1.5}
+ .rose {width:68px;height:68px;align-self:center}
+ .facts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:0}
+ .facts div {padding:12px 7px 12px 0;min-height:70px;gap:6px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}
+ .facts .aqicard {padding-left:12px;margin-top:8px;border-left-width:3px!important}
+ .facts dd {font-size:22px;line-height:1.25}.facts dt {font-size:12px;font-weight:500}
+ #tab-table {overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+ .tbl {min-width:460px}.tbl td {padding-block:13px}
+ .chart {padding:8px 3px 4px;border-radius:8px;min-width:0}
+ .time {position:fixed;inset:auto 0 0;z-index:1100;margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:'ctl now' 'track track';grid-template-rows:44px 36px;gap:4px 12px;padding:7px 14px calc(7px + env(safe-area-inset-bottom,0px));min-height:0;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:0 -3px 12px rgba(0,0,0,.12)}
+ .time-intro {display:none}.tctl {grid-area:ctl;gap:4px}
+ .tctl .ib,.play {width:44px;height:44px;border-radius:7px}
+ .tnow {grid-area:now;width:auto;text-align:right;justify-self:end;min-width:0}.tnow strong {font-size:23px}.tnow span {font-size:11px;line-height:1.3}
+ .track {grid-area:track;width:calc(100% - 10px);margin:0 5px;height:36px;min-width:0;border-radius:5px}
+ .spark {top:3px;height:17px}.ticks {top:20px;height:16px}.ticks b {top:4px;font-size:10px}.ticks b:not(.day) {display:none}
+ .thumb {top:3px;bottom:12px}.thumb::after {width:10px;height:10px;left:-6px}.nowmark {height:18px}
+}
+@media (max-width:540px) {
+ .layers {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .layers button {justify-content:flex-start;padding:8px 12px}
+ .layers button:nth-child(odd) {border-right:1px solid var(--line)}
+ .layers button:nth-child(-n+2) {box-shadow:inset 0 -1px var(--line)}
+ .layers button[aria-pressed="true"] {box-shadow:none}
+ .brand-name {font-size:30px}.brand-kicker {font-size:10.5px}
+ .stage {padding-inline:7px}.pane {padding-inline:13px}
+ .legend p {font-size:11.5px}.aqinames span {font-size:9px}
+ .time {padding-inline:10px}.facts dd {font-size:21px}
+}
+@media (max-width:359px) {
+ .bar {gap:7px;padding-inline:10px}.seg button {padding-inline:7px;font-size:11px}
+ .runbox {font-size:11px}.runbox small {font-size:10px}
+ .hero .big {font-size:42px}.facts dd {font-size:20px}
+ .layers button {font-size:12px}.tnow span {font-size:10px}
+}
+@media (min-width:600px) and (max-width:980px), (min-width:600px) and (max-width:1024px) and (orientation:portrait) {
+ .pane {padding-inline:22px}.facts {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .facts .wide {grid-column:1/-1}.time {padding-inline:22px}
+}
+@media (prefers-reduced-motion:reduce) {.tabs button {transition:none}}
+</style>
+<style id="vai-viewport-fit">
+/* Fit the map workspace to the forecast view rather than stretching it across ultra-wide screens. */
+.app,.stage,.mapwrap,.panel,.pane,.bar,.bar-pick,.time,.track {min-width:0;max-width:100%}
+#chart,.chart,.js-plotly-plot,.plot-container,.svg-container {min-width:0;max-width:100%}
+.chart {overflow:hidden}
+.legend p {margin-top:3px}
+@media (min-width:981px) and (orientation:landscape), (min-width:1025px) {
+ .app {width:100%;height:100dvh;grid-template-rows:auto minmax(0,1fr) auto}
+ .bar {min-height:64px;padding:10px 18px;gap:14px}
+ .bar-pick {flex:1 1 0;overflow:hidden}.run {min-width:0;max-width:300px}
+ .runbox {min-height:36px;padding-inline:12px}
+ .stage {width:100%;max-width:clamp(980px,calc(165dvh + 30px),1900px);margin-inline:auto;grid-template-columns:minmax(0,1fr) clamp(310px,26vw,400px);grid-template-rows:minmax(0,1fr);gap:12px;padding:12px 14px 10px}
+ .mapwrap,.panel {height:100%;min-height:0;border-radius:12px;box-shadow:none}
+ .mapwrap {grid-template-rows:auto auto minmax(0,1fr) auto}
+ .atlas-index {padding:5px 12px;font-size:10px}
+ .layers button {min-height:40px;padding-inline:10px}
+ .tools .ib,.tools .ib:last-of-type {height:40px;min-height:40px;width:39px}
+ #map {height:100%;min-height:0;overflow:hidden}
+ .legend {padding:7px 12px 8px;display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+ .legend h3 {font-size:12px;line-height:1.3}.legend h3 span {font-size:11px}
+ .legend .rampbar {margin-top:5px;height:7px}.lticks {margin-top:3px;height:15px;font-size:10px}
+ .legend p {font-size:11px;line-height:1.3}.aqibar {margin-top:5px}.aqinames span {font-size:9.5px}
+ .time {width:calc(100% - 28px);max-width:clamp(952px,calc(165dvh + 2px),1872px);margin:0 auto 12px;min-height:64px;padding:8px 12px;border-radius:10px;box-shadow:none;gap:12px}
+ .time-intro {font-size:11px}.tnow strong {font-size:25px}.track {height:48px}.tctl .ib,.play {width:36px;height:36px}
+ .pane {padding:15px;overscroll-behavior:contain}.hero {margin-block:12px;padding:14px}.hero .big {font-size:49px}.facts div {min-height:70px;padding:10px}.facts dd {font-size:22px}
+}
+@media (min-width:981px) and (max-height:670px) and (orientation:landscape) {
+ .bar {min-height:54px;padding-block:7px}.brand-name {font-size:28px}.brand-kicker {font-size:11px}.run {display:none}
+ .stage {padding-block:8px;gap:10px}.time {margin-bottom:8px;min-height:56px;padding-block:5px}.track {height:42px}.spark {height:20px}.ticks {top:24px;height:18px}.thumb {bottom:14px}
+ .legend p {font-size:10.5px}.psl {padding-block:10px 7px}.tabs button {padding-bottom:8px}
+}
+@media (max-width:980px), (max-width:1024px) and (orientation:portrait) {
+ .stage {width:100%;max-width:100%;margin:0;grid-template-columns:minmax(0,1fr)}
+ #map {height:clamp(300px,54svh,620px);min-height:300px}
+ .panel,.mapwrap {width:100%;max-width:100%}.pane {min-width:0}
+ .time {max-width:100%;width:100%;margin:0}.legend {min-width:0}
+}
+</style>
 </head>
 <body>
 <div class="app" id="app">
@@ -1500,11 +1621,11 @@ function applyTheme(){document.documentElement.dataset.theme=theme;setBasemap();
 $('#themeBtn').onclick=()=>{theme=theme==='dark'?'light':'dark';applyTheme();if(S2)drawChart();};
 
 /* ---------- map ---------- */
-const map=L.map('map',{zoomSnap:0.5,zoomControl:false,attributionControl:true});
+const map=L.map('map',{zoomSnap:0.25,zoomDelta:0.5,zoomControl:false,attributionControl:true});
 const latMin=Math.min(...G.lats),latMax=Math.max(...G.lats),lonMin=Math.min(...G.lons),lonMax=Math.max(...G.lons);
 const bounds=[[latMin-dLat/2,lonMin-dLon/2],[latMax+dLat/2,lonMax+dLon/2]];
-const stackedLayout=()=>matchMedia("(max-width:900px), (max-width:1024px) and (orientation:portrait)").matches;
-const fitPad=()=>({padding:[18,18]});
+const stackedLayout=()=>matchMedia("(max-width:980px), (max-width:1024px) and (orientation:portrait)").matches;
+const fitPad=()=>({padding:[8,8]});
 const fit=()=>map.fitBounds(bounds,fitPad());
 /* open on the Maldives (+100 km) even when the forecast covers a wider region */
 const MV=[[-1.6,71.74],[8.0,74.66]], wide=(bounds[1][1]-bounds[0][1])>MV[1][1]-MV[0][1]+1||(bounds[1][0]-bounds[0][0])>MV[1][0]-MV[0][0]+1;
@@ -1839,7 +1960,7 @@ function warm(q=0){if(q>=N)return;(window.requestIdleCallback||setTimeout)(()=>{
 /* Re-measure the map when its layout changes at phone/tablet breakpoints. */
 if(typeof ResizeObserver==='function'){
   let lastMapSize='';
-  new ResizeObserver(()=>{const el=$('#map'),size=el.clientWidth+'x'+el.clientHeight;if(size===lastMapSize)return;lastMapSize=size;map.invalidateSize({pan:false,debounceMoveend:true});}).observe($('#map'));
+  new ResizeObserver(()=>{const el=$('#map'),size=el.clientWidth+'x'+el.clientHeight;if(size===lastMapSize||!el.clientWidth||!el.clientHeight)return;const first=!lastMapSize;lastMapSize=size;map.invalidateSize({pan:false,debounceMoveend:true});if(first){map.fitBounds(wide?MV:bounds,fitPad());}}).observe($('#map'));
 }
 /* ---------- start ---------- */
 const nowMs=Date.now();for(let q=0;q<N;q++)if(new Date(T[q].replace('Z',':00Z')).getTime()>=nowMs-ivl*1800e3){k=q;break;}
