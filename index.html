@@ -1699,6 +1699,16 @@ body {isolation:isolate;background:var(--paper)}
 @media(prefers-reduced-motion:reduce){.startup-indicator{animation:none;}}
 #chart .chart-status {min-height:100%;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:16px;font-size:13px;color:var(--ink2);}
 </style>
+<style id="vai-scroll-charts">
+.forecast-charts{display:block;margin:21px 0 0;padding:17px 0 0;border-top:1px solid var(--glass-border);min-width:0}
+.forecast-charts h3{margin:0;font:600 16px/1.35 var(--font);color:var(--ink);letter-spacing:0}
+.forecast-charts .sub{margin:6px 0 12px;gap:7px}
+.forecast-charts #subHead{font-weight:500!important;font-size:12px!important;color:var(--ink2)!important}
+.forecast-charts #subNote{font-size:11px}
+.forecast-charts .chart{background:var(--panel-2);border:1px solid var(--line);padding:9px 6px 5px}
+.forecast-charts .note{font-size:11px;line-height:1.5}
+@media(max-width:900px){.forecast-charts{margin-top:23px}}
+</style>
 </head>
 <body>
 <canvas id="weatherBackdrop" aria-hidden="true" hidden></canvas>
@@ -1767,12 +1777,12 @@ body {isolation:isolate;background:var(--paper)}
           </div>
           <dl class="facts" id="facts"></dl>
           <button class="detail-toggle" id="pointDetailsBtn" type="button" aria-expanded="false" aria-controls="ptLoc heroCap facts"><span>More details</span><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
-          <details class="forecast-charts" id="forecastCharts"><summary><span>Forecast charts</span><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary>
+          <section class="forecast-charts" id="forecastCharts" aria-labelledby="forecastChartsHeading"><h3 id="forecastChartsHeading">Forecast charts</h3>
           <div class="sub"><span id="subHead" style="font-size:13px;color:#e9f6f7;font-weight:700">Next 48 hours</span> <span id="subNote"></span></div>
-          <div class="chart"><div id="chart"></div></div>
+          <div class="chart"><div id="chart"><div class="chart-status">Forecast charts will load automatically.</div></div></div>
           <div class="key" id="key"></div>
           <p class="note" id="note"></p>
-          </details>
+          </section>
         </div>
         <div id="tab-table" hidden>
           <table class="tbl" id="tbl"></table>
@@ -1800,7 +1810,7 @@ body {isolation:isolate;background:var(--paper)}
 </div>
 
 <script>
-/* Load required files in parallel. Plotly is optional until Charts is opened. */
+/* Load required files in parallel. Plotly loads when the chart section approaches the viewport. */
 (function(){
   const root=document.documentElement, mapEl=document.getElementById('map'), status=document.getElementById('forecastStatus');
   const title=document.getElementById('forecastStatusTitle'),message=document.getElementById('forecastStatusMessage'),retry=document.getElementById('forecastRetry');
@@ -2147,7 +2157,7 @@ map.on('click',e=>{const{lat,lng}=e.latlng;if(lat<bounds[0][0]||lat>bounds[1][0]
 /* ---------- side panel ---------- */
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));
   $('#tab-point').hidden=b.dataset.tab!=='point';$('#tab-table').hidden=b.dataset.tab!=='table';$('#cnt').textContent=b.dataset.tab==='point'?'01 / 02':'02 / 02';
-  if(b.dataset.tab==='point'&&$('#forecastCharts').open&&S2)drawChart();});
+  if(b.dataset.tab==='point'&&chartsRequested&&S2)requestAnimationFrame(drawChart);});
 document.querySelectorAll('#units button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#units button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));unit=b.dataset.u;renderPoint();});
 
 let S2=null;
@@ -2198,9 +2208,9 @@ function renderNow(){
   document.querySelectorAll('#tbl tr[data-k]').forEach(r=>r.classList.toggle('on',+r.dataset.k===k));
   markChart();
 }
-let chartRequestPending=false,chartLoadFailed=false;
+let chartRequestPending=false,chartLoadFailed=false,chartsRequested=false;
 function drawChart(){
-  if(!$('#forecastCharts').open||$('#tab-point').hidden||!S2)return;
+  if(!chartsRequested||$('#tab-point').hidden||!S2)return;
   if(!window.Plotly){
     const el=$('#chart');
     if(chartRequestPending||chartLoadFailed)return;
@@ -2433,7 +2443,23 @@ pointDetailsBtn.addEventListener('click',()=>{
   $('#tab-point').classList.toggle('show-extra',open);
   pointDetailsBtn.querySelector('span').textContent=open?'Less detail':'More details';
 });
-forecastCharts.addEventListener('toggle',()=>{if(forecastCharts.open&&S2&&!$('#tab-point').hidden)drawChart();});
+/* Keep charts in the normal scroll flow. Load them automatically, without blocking the map. */
+function enableForecastCharts(){
+  if(chartsRequested)return;
+  chartsRequested=true;
+  drawChart();
+}
+if('IntersectionObserver' in window){
+  const chartObserver=new IntersectionObserver(entries=>{
+    if(entries.some(entry=>entry.isIntersecting)&&!$('#tab-point').hidden){
+      chartObserver.disconnect();enableForecastCharts();
+    }
+  },{root:null,rootMargin:'160px 0px',threshold:0});
+  chartObserver.observe(forecastCharts);
+}else{
+  /* Older browsers still render charts automatically after startup. */
+  chartsRequested=true;
+}
 document.addEventListener('pointerdown',e=>{if(modelInfo.open&&!modelInfo.contains(e.target))modelInfo.open=false;});
 modelInfo.addEventListener('keydown',e=>{if(e.key==='Escape'&&modelInfo.open){modelInfo.open=false;modelInfo.querySelector('summary').focus();}});
 /* ---------- start ---------- */
