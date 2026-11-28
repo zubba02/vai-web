@@ -1581,33 +1581,121 @@ body {isolation:isolate;background:var(--paper)}
   .facts .aqicard {border-bottom:1px solid var(--line);border-radius:0;background:transparent;}
 }
 </style>
+
+<style id="vai-quiet-glass">
+/* Clearer glass, fewer labels, progressive detail. */
+:root {--glass-surface:rgba(247,250,255,.58);--glass-sheen:rgba(255,255,255,.12)}
+:root[data-theme="dark"] {--glass-surface:rgba(25,35,49,.40);--glass-sheen:rgba(210,228,255,.025)}
+@media(min-width:1101px) and (prefers-reduced-motion:no-preference){
+ .bar,.mapwrap,.panel,.time {-webkit-backdrop-filter:blur(4px) saturate(115%);backdrop-filter:blur(4px) saturate(115%)}
+}
+@supports not ((backdrop-filter:blur(4px)) or (-webkit-backdrop-filter:blur(4px))) {.bar,.mapwrap,.panel,.time{background:var(--glass-menu)}}
+/* A single, quiet masthead; model metadata accessible without a full-width text block. */
+.bar {display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:12px;min-height:60px;padding:9px var(--workspace-gutter,18px);align-items:center;overflow:visible;z-index:1200}
+.bar .brand {grid-column:1;grid-row:1;justify-self:start;min-width:0;gap:9px;flex:initial}
+.bar .brand svg {width:25px;height:24px;flex:none}
+.bar .brand-lockup {flex-direction:row;align-items:baseline;gap:11px;white-space:nowrap}
+.bar .brand-name {font-size:35px;line-height:1}
+.bar .brand-kicker {font-size:12px;font-weight:400;color:var(--ink2);border-left:1px solid var(--glass-border);padding-left:11px}
+.model-info {position:relative;grid-column:2;grid-row:1;min-width:0}
+.model-info summary,.forecast-charts summary {list-style:none;cursor:pointer}
+.model-info summary::-webkit-details-marker,.forecast-charts summary::-webkit-details-marker,.legend-info summary::-webkit-details-marker {display:none}
+.model-info summary {display:flex;align-items:center;gap:7px;padding:8px 10px;min-height:40px;border:1px solid transparent;border-radius:7px;color:var(--ink2)}
+.model-info summary:hover,.model-info[open] summary {background:var(--glass-control);border-color:var(--glass-border);color:var(--ink)}
+.model-info summary .i {width:17px;height:17px;flex:none}
+.model-info .tag {display:inline;padding:0;border:0;background:none;font-size:12px;font-weight:500;white-space:nowrap;color:inherit}
+.model-pop {position:absolute;z-index:1300;top:calc(100% + 8px);right:0;width:min(310px,calc(100vw - 24px));padding:16px;background:var(--glass-menu);border:1px solid var(--glass-border);border-radius:10px;box-shadow:0 7px 22px var(--glass-shadow);color:var(--ink);font-size:12px;line-height:1.5}
+.model-pop strong {font-size:13px;display:block;margin-bottom:10px}
+.model-pop .runbox {border:0;padding:0;min-height:0;display:flex;flex-direction:column;gap:3px;white-space:normal;margin-bottom:10px}
+.model-pop .runbox small,.model-pop .run,.model-pop p {display:block;color:var(--ink2);font-size:12px;font-weight:400;line-height:1.5}
+.model-pop p+p {margin-top:8px}
+.bar #units {grid-column:3;grid-row:1;justify-self:end;flex:none;border-radius:7px}
+.bar .seg button {min-height:40px;min-width:48px;padding:7px 11px;font-size:12px;font-weight:500}
+.bar #themeBtn {grid-column:4;grid-row:1;justify-self:end;width:40px;height:40px;border-radius:7px;border:1px solid var(--glass-border);background:var(--glass-control);color:var(--ink2)}
+/* Compact legend keeps all numeric scales and AQI categories available. */
+.atlas-index {display:none!important}
+.legend:not(:has(.aqibar)),.legend:has(.aqibar) {display:block;min-width:0;padding:9px 14px 10px}
+.legend h3 {display:flex;justify-content:space-between;font-size:12px;font-weight:600;gap:7px}
+.legend h3 span {font-size:11px;font-weight:400}
+.legend .rampbar {margin:6px 0 0;height:7px}
+.legend .lticks {margin:3px 0 0}
+.legend-info {margin-top:3px;color:var(--ink2);font-size:11px}
+.legend-info summary {list-style:none;cursor:pointer;display:inline-flex;gap:5px;align-items:center;padding:3px 0}
+.legend-info summary:after {content:'+';font-size:13px}.legend-info[open] summary:after {content:'−'}
+.legend-info p {display:block!important;font-size:12px;line-height:1.45;margin:6px 0 0;max-width:85ch}
+/* Forecast summary: one main value plus selected-time rain, gust and AQI. */
+.panel .psl {display:none}
+.panel .tabs {padding-top:3px;gap:24px;flex:none}
+.panel .tabs button {font-weight:500;min-height:44px}
+.panel .tabs button[aria-selected="true"] {font-weight:650}
+.pane {padding-top:18px}
+.pt-head h2 {font-size:clamp(22px,1.6vw,28px);font-weight:650;letter-spacing:-.025em;margin:0}
+.hero {margin:8px 0 0;padding:7px 0 13px;min-height:0}
+.hero .dirline {font-weight:500;font-size:13px}
+.hero .big {font-weight:600}
+#tab-point:not(.show-extra) #ptLoc,#tab-point:not(.show-extra) #heroCap,#tab-point:not(.show-extra) .extra-stat,#tab-point:not(.show-extra) .extra-text {display:none!important}
+.facts .aqicard {margin:0;padding:12px 10px 10px;border-bottom:1px solid var(--glass-border);background:none;gap:3px}
+.facts dd {font-size:23px;line-height:1.15;font-weight:600}
+.facts dt {font-size:12px;font-weight:400}
+.facts div {min-height:0;gap:4px}
+.detail-toggle,.forecast-charts summary {width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;min-height:43px;padding:10px 0;font-size:13px;font-weight:500;color:var(--ink2);border-bottom:1px solid var(--glass-border)}
+.detail-toggle:hover,.forecast-charts summary:hover {color:var(--ink)}
+.detail-toggle svg,.forecast-charts summary svg {width:15px;height:15px;flex:none;transition:transform .18s ease}
+.detail-toggle[aria-expanded="true"] svg,.forecast-charts[open] summary svg {transform:rotate(180deg)}
+.forecast-charts .sub {margin-top:12px}
+.chart,#chart,.track,#map,.leaflet-container {background-color:var(--panel-2)}
+#map,.leaflet-container {background-color:var(--mapbg)}
+/* Explicit rows: remove unused atlas strip without collapsing map. */
+@media (min-width:981px) and (orientation:landscape), (min-width:1025px) {
+ .mapwrap {grid-template-rows:0 auto minmax(0,1fr) auto}
+ .time-intro {font-weight:500}
+}
+@media (max-width:980px),(max-width:1024px) and (orientation:portrait) {
+ .bar {padding:9px 12px;gap:8px;grid-template-columns:minmax(0,1fr) auto auto auto}
+ .bar .brand-name {font-size:29px}.bar .brand-lockup {gap:6px}.bar .brand-kicker {font-size:11px;padding-left:6px}
+ .bar .seg button {min-width:40px;min-height:44px;padding:7px 8px}
+ .bar #themeBtn,.model-info summary {min-height:44px}.bar #themeBtn {width:44px}
+ .model-info summary {padding:7px 8px}.model-info summary .tag {display:none}.model-info summary .tag.demo {display:inline}
+ .model-pop {right:0}.legend-info summary,.detail-toggle,.forecast-charts summary {min-height:44px}
+ .panel .tabs {padding-top:3px}.pane {padding-top:14px}
+ .mapwrap {grid-template-rows:auto auto auto auto 0}
+}
+@media(max-width:570px){
+ .bar {grid-template-columns:minmax(0,1fr) auto auto;gap:5px 8px}
+ .bar .brand {grid-column:1;grid-row:1}.model-info {grid-column:2;grid-row:1}.bar #themeBtn {grid-column:3;grid-row:1}
+ .bar #units {grid-column:1/-1;grid-row:2;justify-self:stretch;display:flex;max-width:none;min-width:0;flex:none}
+ .bar #units button {flex:1;min-height:40px}
+ .model-pop {right:-46px}
+ .bar .brand svg {width:23px;height:23px}
+ .facts {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .facts dd {font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){.detail-toggle svg,.forecast-charts summary svg{transition:none}}
+</style>
 </head>
 <body>
 <canvas id="weatherBackdrop" aria-hidden="true" hidden></canvas>
 <div class="app" id="app">
 
   <header class="bar">
-    <a class="brand" href="#" aria-label="vai rain and wind forecast">
+    <a class="brand" href="#" aria-label="vai — Maldives rain, wind and air quality forecast">
       <svg class="i" viewBox="0 0 34 24" width="34" height="24" aria-hidden="true"><path d="M2 6h17a4 4 0 1 0-4-4"/><path d="M2 13h25a4 4 0 1 1-4 4" opacity=".7"/><path d="M2 20h12" opacity=".4"/></svg>
-      <span class="brand-lockup"><span class="brand-name">vai<span class="brand-stop">.</span></span><span class="brand-kicker">Rain, wind and air quality · Maldives</span></span>
+      <span class="brand-lockup"><span class="brand-name">vai<span class="brand-stop">.</span></span><span class="brand-kicker">Maldives</span></span>
     </a>
-    <div class="bar-pick">
-      <div class="runbox"><span id="runShort"></span><small id="runModel"></small></div>
-      <p class="run" id="runInfo"></p>
-    </div>
-    <div class="bar-end">
-      <div class="seg" role="group" aria-label="Wind units" id="units">
+    <details class="model-info" id="modelInfo">
+      <summary aria-label="Forecast model information"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 7v4M8 4.6v.2"/></svg><span class="tag" id="tag">Model data</span></summary>
+      <div class="model-pop"><strong>Forecast source</strong><div class="runbox"><span id="runShort"></span><small id="runModel"></small></div><p class="run" id="runInfo"></p><p>Forecast estimates, not local observations.</p><p>Coverage: <span id="areaTag">MALDIVES</span></p></div>
+    </details>
+    <div class="seg" role="group" aria-label="Wind units" id="units">
         <button data-u="kt" aria-pressed="true">kt</button><button data-u="ms" aria-pressed="false">m/s</button><button data-u="kmh" aria-pressed="false">km/h</button>
       </div>
-      <button class="ib" id="themeBtn" aria-label="Switch between light and dark"><svg class="i" viewBox="0 0 16 16"><path d="M8 1.5a6.5 6.5 0 1 0 6.5 6.5A5 5 0 0 1 8 1.5Z"/></svg></button>
-      <span class="tag" id="tag">Model data</span>
-    </div>
+    <button class="ib" id="themeBtn" aria-label="Switch between light and dark"><svg class="i" viewBox="0 0 16 16"><path d="M8 1.5a6.5 6.5 0 1 0 6.5 6.5A5 5 0 0 1 8 1.5Z"/></svg></button>
   </header>
 
   <main class="stage">
     <section class="mapwrap" aria-label="Forecast map">
       <div id="map"></div>
-      <div class="ovl atlas-index" aria-hidden="true"><span class="ping"></span> ECMWF IFS 9 KM <span class="slash">/</span> <span id="areaTag">MALDIVES</span></div>
+      <div class="ovl atlas-index" aria-hidden="true"><span class="ping"></span> ECMWF IFS 9 KM <span class="slash">/</span> <span>MALDIVES</span></div>
       <nav class="ovl layers" id="layers" aria-label="Map layer"></nav>
       <div class="ovl tools">
         <button class="ib" id="zoomIn" aria-label="Zoom in"><svg class="i" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button>
@@ -1638,9 +1726,9 @@ body {isolation:isolate;background:var(--paper)}
     </section>
 
     <aside class="panel" aria-label="Forecast details">
-      <div class="psl"><span class="signal-dot"></span> Forecast at selected point <span class="cnt" id="cnt">01 / 02</span></div>
+      <div class="psl"><span class="signal-dot"></span> Forecast <span class="cnt" id="cnt">01 / 02</span></div>
       <div class="tabs" role="tablist">
-        <button role="tab" data-tab="point" aria-selected="true">This point</button>
+        <button role="tab" data-tab="point" aria-selected="true">Overview</button>
         <button role="tab" data-tab="table" aria-selected="false">Hour by hour</button>
       </div>
       <div class="pane" id="pane">
@@ -1651,10 +1739,13 @@ body {isolation:isolate;background:var(--paper)}
             <svg class="rose" id="rose" viewBox="-50 -50 100 100"></svg>
           </div>
           <dl class="facts" id="facts"></dl>
+          <button class="detail-toggle" id="pointDetailsBtn" type="button" aria-expanded="false" aria-controls="ptLoc heroCap facts"><span>More details</span><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+          <details class="forecast-charts" id="forecastCharts"><summary><span>Forecast charts</span><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary>
           <div class="sub"><span id="subHead" style="font-size:13px;color:#e9f6f7;font-weight:700">Next 48 hours</span> <span id="subNote"></span></div>
           <div class="chart"><div id="chart"></div></div>
           <div class="key" id="key"></div>
           <p class="note" id="note"></p>
+          </details>
         </div>
         <div id="tab-table" hidden>
           <table class="tbl" id="tbl"></table>
@@ -1767,7 +1858,7 @@ $('#runShort').textContent=`Run ${run.getUTCDate()} ${MON[run.getUTCMonth()]} ·
 $('#runModel').textContent=`ECMWF IFS ${M.resolution.replace(/\s*\(.*\)/,'')}`;
 $('#runInfo').textContent=`Updated ${M.generated.replace('T',' ').replace('Z',' UTC')}. Open data from ECMWF's high-resolution (~9 km) global model.`;
 $('#tzNote').textContent=`Maldives time · ${tzName}`;
-if(/demo/i.test(loc.name)){$('#tag').textContent='Demo data';}
+if(/demo/i.test(loc.name)){$('#tag').textContent='Demo data';$('#tag').classList.add('demo');}
 let theme='light';
 try{if(matchMedia('(prefers-color-scheme: dark)').matches) theme='dark';}catch(e){}
 function applyTheme(){document.documentElement.dataset.theme=theme;setBasemap();}
@@ -1833,11 +1924,13 @@ function drawLayers(){
 }
 function drawLegend(){
   const Ly=LAYERS[layer],pos=v=>gam(Ly,v)*100;
+  const noteOpen=$('#legend details')?.open;
+  const noteMarkup=`<details class="legend-info"${noteOpen?' open':''}><summary>About this layer</summary><p>${Ly.note}</p></details>`;
   if(Ly.cats){$('#legend').innerHTML=`<h3>${Ly.name}<span>${Ly.unit}</span></h3>
     <div class="aqibar">${AQI.map((c,q)=>`<span style="background:${c[2]};color:${c[3]}">${q===0?0:AQI[q-1][0]+1}${q===AQI.length-1?'+':'–'+c[0]}</span>`).join('')}</div>
-    <div class="aqinames">${AQI.map(c=>`<span>${c[1].replace('Unhealthy for sensitive groups','Sensitive groups')}</span>`).join('')}</div><p>${Ly.note}</p>`;return;}
+    <div class="aqinames">${AQI.map(c=>`<span>${c[1].replace('Unhealthy for sensitive groups','Sensitive groups')}</span>`).join('')}</div>${noteMarkup}`;return;}
   $('#legend').innerHTML=`<h3>${Ly.name}<span>${Ly.unit}</span></h3><div class="rampbar" style="background:${rampCss(Ly)}"></div>
-   <div class="lticks">${Ly.ticks.map((t,q,a)=>`<b class="${q===a.length-1?'end':''}" style="left:${pos(t)}%">${t}${q===a.length-1?'+':''}</b>`).join('')}</div><p>${Ly.note}</p>`;
+   <div class="lticks">${Ly.ticks.map((t,q,a)=>`<b class="${q===a.length-1?'end':''}" style="left:${pos(t)}%">${t}${q===a.length-1?'+':''}</b>`).join('')}</div>${noteMarkup}`;
 }
 
 /* moving streaks — smooth: every animation frame, time-based steps, few long-lived
@@ -1994,7 +2087,7 @@ map.on('click',e=>{const{lat,lng}=e.latlng;if(lat<bounds[0][0]||lat>bounds[1][0]
 /* ---------- side panel ---------- */
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));
   $('#tab-point').hidden=b.dataset.tab!=='point';$('#tab-table').hidden=b.dataset.tab!=='table';$('#cnt').textContent=b.dataset.tab==='point'?'01 / 02':'02 / 02';
-  if(b.dataset.tab==='point')Plotly.Plots.resize('chart');});
+  if(b.dataset.tab==='point'&&$('#forecastCharts').open&&S2)drawChart();});
 document.querySelectorAll('#units button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#units button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));unit=b.dataset.u;renderPoint();});
 
 let S2=null;
@@ -2028,9 +2121,11 @@ function renderNow(){
   let aqiCard='';
   if(hasAQI&&s.aqi[k]!=null){const v=s.aqi[k],c=aqiCat(v),subs=[['PM2.5',s.a25[k]],['PM10',s.a10[k]],['ozone',s.ao3[k]]].filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);
     const nn=Math.min(T.length,Math.round(HRS/ivl)),av=s.aqi.slice(0,nn),worst=Math.max(...av.filter(x=>x!=null)),wk2=av.indexOf(worst);
-    aqiCard=`<div class="wide aqicard" style="--aqc:${c[2]}"><dt>Air quality now · US AQI${subs.length?` · mainly ${subs[0][0]}`:''}</dt>
-      <dd>${Math.round(v)}<small>${c[1]}</small></dd><p>Worst in the next ${HRS} h: <b>${Math.round(worst)}</b> ${aqiCat(worst)[1].toLowerCase()} · ${lbl(T[wk2])}</p></div>`;}
+    aqiCard=`<div class="wide aqicard" style="--aqc:${c[2]}"><dt>Air quality · US AQI<span class="extra-text">${subs.length?` · mainly ${subs[0][0]}`:''}</span></dt>
+      <dd>${Math.round(v)}<small>${c[1]}</small></dd><p class="extra-text">Worst in the next ${HRS} h: <b>${Math.round(worst)}</b> ${aqiCat(worst)[1].toLowerCase()} · ${lbl(T[wk2])}</p></div>`;}
   $('#facts').innerHTML=aqiCard+[
+    [`Rain · ${ivl} h`,`${fmt(r)}<small>mm</small>`],
+    ['Wind gusts',`${fmt(cv(g),0)}<small>${U}</small>`],
     [`Rain, next ${HRS} h`,`${fmt(tot)}<small>mm</small>`],
     ['Wettest 3 hours',pmax>=0.1?`${fmt(pmax)}<small>mm · ${lbl(T[pk])}</small>`:`dry`],
     ['Strongest wind',`${fmt(cv(wmax),0)}<small>${U} · ${lbl(T[wk])}</small>`],
@@ -2038,12 +2133,13 @@ function renderNow(){
     ...(P?(()=>{const p=s.pm25.slice(0,n),pv=p.filter(x=>x!=null),pmx=pv.length?Math.max(...pv):null,pk2=p.indexOf(pmx),now=s.pm25[k];
       return [[`Haze now · PM2.5`,now==null?'–':`<span class="pmdot" style="background:rgb(${pmRGB(now)})"></span>${fmt(now,0)}<small>µg/m³ · ${pmBand(now)}</small>`],
               [`Haziest · next ${HRS} h`,pmx==null?'–':`${fmt(pmx,0)}<small>µg/m³ · ${lbl(T[pk2])}</small>`]];})():[])
-  ].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  ].map(([a,b],i)=>`<div${i>2?' class="extra-stat"':''}><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   $('#subNote').textContent=`${wet} h with rain`;
   document.querySelectorAll('#tbl tr[data-k]').forEach(r=>r.classList.toggle('on',+r.dataset.k===k));
   markChart();
 }
 function drawChart(){
+  if(!$('#forecastCharts').open||$('#tab-point').hidden)return;
   if(typeof Plotly==='undefined'){ $('#chart').textContent='Chart library unavailable. Hour by hour forecast is still available.'; return; }
   const darkChart=theme==='dark', tone=(dark,light)=>darkChart?dark:light;
   const s=S2,U=UNITS[unit].l,xE=T.map(t=>local(t).toISOString().slice(0,16)),xM=T.map(t=>new Date(local(t).getTime()-ivl*1800e3).toISOString().slice(0,16));
@@ -2259,6 +2355,17 @@ function startPageWeather(){
   refresh();
 }
 
+/* Progressive disclosure: original forecast data remains available on demand. */
+const pointDetailsBtn=$('#pointDetailsBtn'), forecastCharts=$('#forecastCharts'),modelInfo=$('#modelInfo');
+pointDetailsBtn.addEventListener('click',()=>{
+  const open=pointDetailsBtn.getAttribute('aria-expanded')!=='true';
+  pointDetailsBtn.setAttribute('aria-expanded',String(open));
+  $('#tab-point').classList.toggle('show-extra',open);
+  pointDetailsBtn.querySelector('span').textContent=open?'Less detail':'More details';
+});
+forecastCharts.addEventListener('toggle',()=>{if(forecastCharts.open&&S2&&!$('#tab-point').hidden)drawChart();});
+document.addEventListener('pointerdown',e=>{if(modelInfo.open&&!modelInfo.contains(e.target))modelInfo.open=false;});
+modelInfo.addEventListener('keydown',e=>{if(e.key==='Escape'&&modelInfo.open){modelInfo.open=false;modelInfo.querySelector('summary').focus();}});
 /* ---------- start ---------- */
 const nowMs=Date.now();for(let q=0;q<N;q++)if(new Date(T[q].replace('Z',':00Z')).getTime()>=nowMs-ivl*1800e3){k=q;break;}
 if(P){document.body.classList.add('has-pm');map.attributionControl.addAttribution('Particulates: CAMS/Copernicus via Open-Meteo');}
