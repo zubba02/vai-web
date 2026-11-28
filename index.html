@@ -2,6 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>
+(function(){
+  var root=document.documentElement;
+  root.dataset.theme=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+  root.dataset.appState='loading';
+})();
+</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>vai. rain, wind &amp; particulates forecast · Maldives</title>
 <meta name="theme-color" content="#092c3c">
@@ -1103,7 +1111,7 @@ body {font:400 14px/1.45 var(--font);letter-spacing:0;-webkit-font-smoothing:aut
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
 <style id="vai-clean-pro-refresh">
 :root{
@@ -1672,6 +1680,25 @@ body {isolation:isolate;background:var(--paper)}
 }
 @media(prefers-reduced-motion:reduce){.detail-toggle svg,.forecast-charts summary svg{transition:none}}
 </style>
+<style id="vai-startup-recovery">
+/* A readable startup state with the correct theme, no grey flash. */
+:root[data-theme="dark"] {color-scheme:dark;--glass-surface:rgba(25,35,49,.46);}
+:root[data-theme="light"] {color-scheme:light;--glass-surface:rgba(247,250,255,.64);}
+#forecastStatus {position:absolute;inset:0;z-index:1100;display:grid;place-items:center;padding:20px;text-align:center;color:var(--ink);background:var(--mapbg);font:400 14px/1.5 var(--font);}
+#forecastStatus[hidden] {display:none!important;}
+#forecastStatus .startup-content {max-width:360px;display:grid;gap:10px;justify-items:center;}
+#forecastStatus strong {font-weight:600;font-size:16px;}
+#forecastStatus p {font-size:13px;color:var(--ink2);}
+#forecastRetry,#chartRetry {border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);padding:9px 15px;font-size:13px;cursor:pointer;}
+#forecastRetry[hidden] {display:none;}
+.startup-indicator {width:22px;height:22px;border:2px solid var(--line);border-top-color:var(--sea);border-radius:50%;animation:vai-startup-spin .9s linear infinite;}
+:root[data-app-state="error"] .startup-indicator {display:none;}
+:root:not([data-app-state="ready"]) .pane {visibility:hidden;}
+:root:not([data-app-state="ready"]) .tools,:root:not([data-app-state="ready"]) .time .tctl {opacity:.5;pointer-events:none;}
+@keyframes vai-startup-spin {to {transform:rotate(360deg);}}
+@media(prefers-reduced-motion:reduce){.startup-indicator{animation:none;}}
+#chart .chart-status {min-height:100%;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:16px;font-size:13px;color:var(--ink2);}
+</style>
 </head>
 <body>
 <canvas id="weatherBackdrop" aria-hidden="true" hidden></canvas>
@@ -1694,7 +1721,7 @@ body {isolation:isolate;background:var(--paper)}
 
   <main class="stage">
     <section class="mapwrap" aria-label="Forecast map">
-      <div id="map"></div>
+      <div id="map" aria-busy="true"><div id="forecastStatus" role="status" aria-live="polite"><div class="startup-content"><span class="startup-indicator" aria-hidden="true"></span><strong id="forecastStatusTitle">Loading forecast</strong><p id="forecastStatusMessage">Preparing the map and latest model data.</p><button id="forecastRetry" type="button" hidden>Retry</button></div></div></div>
       <div class="ovl atlas-index" aria-hidden="true"><span class="ping"></span> ECMWF IFS 9 KM <span class="slash">/</span> <span>MALDIVES</span></div>
       <nav class="ovl layers" id="layers" aria-label="Map layer"></nav>
       <div class="ovl tools">
@@ -1772,16 +1799,50 @@ body {isolation:isolate;background:var(--paper)}
   </footer>
 </div>
 
-<script src="forecast_data.js"></script>
-<script src="islands.js"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <script>
+/* Load required files in parallel. Plotly is optional until Charts is opened. */
 (function(){
+  const root=document.documentElement, mapEl=document.getElementById('map'), status=document.getElementById('forecastStatus');
+  const title=document.getElementById('forecastStatusTitle'),message=document.getElementById('forecastStatusMessage'),retry=document.getElementById('forecastRetry');
+  function loadScript(url,ready,timeout){
+    if(ready())return Promise.resolve();
+    return new Promise((resolve,reject)=>{
+      const script=document.createElement('script');let settled=false;
+      script.async=true;script.src=url;
+      const finish=(err)=>{if(settled)return;settled=true;clearTimeout(timer);script.onload=script.onerror=null;if(err){script.remove();reject(err);}else resolve();};
+      const timer=setTimeout(()=>finish(new Error('Timed out loading '+url)),timeout);
+      script.onload=()=>finish(ready()?null:new Error('Invalid script '+url));
+      script.onerror=()=>finish(new Error('Could not load '+url));
+      document.head.appendChild(script);
+    });
+  }
+  async function loadFrom(urls,ready,timeout){let error;for(const url of urls){try{await loadScript(url,ready,timeout);return;}catch(e){error=e;}}throw error;}
+  let chartPromise=null;
+  function loadChartLibrary(){
+    if(window.Plotly)return Promise.resolve();
+    if(!chartPromise)chartPromise=loadFrom(['https://cdn.plot.ly/plotly-2.35.2.min.js','https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js'],()=>!!window.Plotly,12000).catch(e=>{chartPromise=null;throw e;});
+    return chartPromise;
+  }
+  function showError(error){
+    root.dataset.appState='error';mapEl.setAttribute('aria-busy','false');status.hidden=false;
+    title.textContent='Forecast could not load';message.textContent='A required map or forecast file could not initialize. Please retry.';retry.hidden=false;
+    console.error('VAI startup failed:',error);
+  }
+  retry.addEventListener('click',()=>location.reload());
+  Promise.all([
+    loadScript('forecast_data.js',()=>!!window.FORECAST,30000),
+    loadScript('islands.js',()=>!!window.ISLANDS,18000).catch(e=>console.warn('Island details unavailable:',e)),
+    loadFrom(['https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'],()=>!!window.L,12000)
+  ]).then(()=>{
+    message.textContent='Drawing the forecast map…';
+    // Give the browser a chance to display the loading state before drawing.
+    requestAnimationFrame(()=>setTimeout(()=>{try{initializeForecast();root.dataset.appState='ready';mapEl.setAttribute('aria-busy','false');status.hidden=true;}catch(e){showError(e);}},0));
+  }).catch(showError);
+function initializeForecast(){
+const L=window.L;
 const $=s=>document.querySelector(s);
 const F=window.FORECAST, ISL=window.ISLANDS||null;
-if(typeof L==='undefined'){document.querySelector('#map').innerHTML='<p style="padding:20px">The map library could not load. Please check your internet connection and refresh.</p>';return;}
-if(!F){document.body.innerHTML='<p style="padding:30px">forecast_data.js not found — run ecmwf_forecast.py first.</p>';return;}
+if(!L||!F)throw new Error('Required map or forecast data missing');
 const M=F.meta,G=F.grid,T=F.times,ny=G.lats.length,nx=G.lons.length;
 const dLat=Math.abs(G.lats[0]-G.lats[1])||0.1,dLon=Math.abs(G.lons[1]-G.lons[0])||0.1,lat0=G.lats[0],lon0=G.lons[0];
 const tz=M.tz_offset_h||0,tzName=tz===0?'UTC':'UTC '+(tz>0?'+':'')+pad(tz),ivl=M.step_interval_h||3,PK=M.packing||null;
@@ -1859,8 +1920,7 @@ $('#runModel').textContent=`ECMWF IFS ${M.resolution.replace(/\s*\(.*\)/,'')}`;
 $('#runInfo').textContent=`Updated ${M.generated.replace('T',' ').replace('Z',' UTC')}. Open data from ECMWF's high-resolution (~9 km) global model.`;
 $('#tzNote').textContent=`Maldives time · ${tzName}`;
 if(/demo/i.test(loc.name)){$('#tag').textContent='Demo data';$('#tag').classList.add('demo');}
-let theme='light';
-try{if(matchMedia('(prefers-color-scheme: dark)').matches) theme='dark';}catch(e){}
+let theme=root.dataset.theme==='dark'?'dark':'light';
 function applyTheme(){document.documentElement.dataset.theme=theme;setBasemap();}
 $('#themeBtn').onclick=()=>{theme=theme==='dark'?'light':'dark';applyTheme();if(S2)drawChart();};
 
@@ -2138,9 +2198,19 @@ function renderNow(){
   document.querySelectorAll('#tbl tr[data-k]').forEach(r=>r.classList.toggle('on',+r.dataset.k===k));
   markChart();
 }
+let chartRequestPending=false,chartLoadFailed=false;
 function drawChart(){
-  if(!$('#forecastCharts').open||$('#tab-point').hidden)return;
-  if(typeof Plotly==='undefined'){ $('#chart').textContent='Chart library unavailable. Hour by hour forecast is still available.'; return; }
+  if(!$('#forecastCharts').open||$('#tab-point').hidden||!S2)return;
+  if(!window.Plotly){
+    const el=$('#chart');
+    if(chartRequestPending||chartLoadFailed)return;
+    chartRequestPending=true;el.innerHTML='<div class="chart-status">Loading charts…</div>';
+    loadChartLibrary().then(()=>{chartRequestPending=false;chartLoadFailed=false;el.textContent='';drawChart();}).catch(e=>{
+      chartRequestPending=false;chartLoadFailed=true;
+      el.innerHTML='<div class="chart-status"><span>Charts could not load. The hour-by-hour forecast is still available.</span><button type="button" id="chartRetry">Retry charts</button></div>';
+      $('#chartRetry').onclick=()=>{chartLoadFailed=false;drawChart();};console.warn('Chart library unavailable:',e);
+    });return;
+  }
   const darkChart=theme==='dark', tone=(dark,light)=>darkChart?dark:light;
   const s=S2,U=UNITS[unit].l,xE=T.map(t=>local(t).toISOString().slice(0,16)),xM=T.map(t=>new Date(local(t).getTime()-ivl*1800e3).toISOString().slice(0,16));
   let c=0;const cum=s.precip.map(p=>c+=(p||0)),sp=s.speed.map(cv),gu=s.gust.map(cv);
@@ -2167,7 +2237,7 @@ function drawChart(){
   $('#note').textContent='Model estimate for a ~9 km square, not a measurement at one spot. Island effects and showers smaller than that are not resolved.'+(P?' PM2.5/PM10 come from the coarser CAMS model (~45 km); the health bands (US EPA) are defined for 24-hour averages, so treat 3-hourly values as a guide.':'');
   markChart();
 }
-function markChart(){const el=$('#chart');if(!el.layout)return;const x=local(T[k]).toISOString().slice(0,16);
+function markChart(){const el=$('#chart');if(!window.Plotly||!el.layout)return;const x=local(T[k]).toISOString().slice(0,16);
   Plotly.relayout(el,{shapes:[{type:'line',xref:'x',yref:'paper',x0:x,x1:x,y0:0,y1:1,line:{color:'#f6b180',width:1.6}}]});}
 function drawTable(){
   const s=S2,U=UNITS[unit].l;
@@ -2371,6 +2441,7 @@ const nowMs=Date.now();for(let q=0;q<N;q++)if(new Date(T[q].replace('Z',':00Z'))
 if(P){document.body.classList.add('has-pm');map.attributionControl.addAttribution('Particulates: CAMS/Copernicus via Open-Meteo');}
 drawCountries();applyTheme();drawLayers();drawLegend();setMotion('streaks');islandMode();drawTicks();renderPoint();setTime(k);drawLabels();warm();
 try{startPageWeather();}catch(e){console.warn("Background animation unavailable",e);}
+}
 })();
 </script>
 </body>
