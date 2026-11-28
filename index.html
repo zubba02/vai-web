@@ -721,29 +721,6 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke
 .stage{display:grid;grid-template-columns:minmax(0,1fr) clamp(352px,28.5vw,422px);gap:12px;padding:12px 14px 10px;min-height:0}
 .mapwrap{position:relative;background:var(--mapbg);border-radius:18px;box-shadow:0 4px 24px rgba(14,51,60,.10);border:1px solid rgba(17,75,87,.13);overflow:hidden;isolation:isolate;min-height:0}
 #map{position:absolute;inset:0;background:var(--mapbg)}
-.ambient-sides{position:absolute;left:0;right:0;top:74px;bottom:74px;z-index:220;pointer-events:none;overflow:hidden}
-.ambient-pane{position:absolute;top:0;bottom:0;width:18%;min-width:94px;max-width:220px;opacity:.95;filter:saturate(1.05)}
-.ambient-left{left:0;background:linear-gradient(90deg,rgba(8,17,28,.72),rgba(8,17,28,.34) 68%,rgba(8,17,28,0));mask-image:linear-gradient(90deg,#000 0 66%,transparent 100%)}
-.ambient-right{right:0;background:linear-gradient(270deg,rgba(8,17,28,.72),rgba(8,17,28,.34) 68%,rgba(8,17,28,0));mask-image:linear-gradient(270deg,#000 0 66%,transparent 100%)}
-.ambient-sides::before,.ambient-sides::after{content:'';position:absolute;top:0;bottom:0;width:18%;min-width:94px;max-width:220px;opacity:.16}
-.ambient-sides::before{left:0;background:radial-gradient(circle at 25% 50%,rgba(255,255,255,.16),transparent 62%)}
-.ambient-sides::after{right:0;background:radial-gradient(circle at 75% 50%,rgba(255,255,255,.16),transparent 62%)}
-.ambient-item{position:absolute;display:block;pointer-events:none;will-change:transform,opacity}
-/* WIND */
-.layer-wind .ambient-item{height:2px;border-radius:999px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.92),rgba(255,255,255,0));box-shadow:0 0 8px rgba(255,255,255,.28);opacity:.66;animation:ambientWind var(--dur,7s) linear infinite;animation-delay:var(--delay,0s)}
-.layer-wind .ambient-item::after{content:'';position:absolute;right:-1px;top:-1px;width:11px;height:4px;border-radius:999px;background:linear-gradient(90deg,rgba(255,255,255,.6),rgba(255,255,255,0))}
-@keyframes ambientWind{0%{transform:translate3d(var(--x0,-20px),var(--y0,0),0) scaleX(.9);opacity:0}10%{opacity:.72}90%{opacity:.6}100%{transform:translate3d(var(--x1,40px),var(--y1,-8px),0) scaleX(1.08);opacity:0}}
-/* RAIN */
-.layer-rain .ambient-item{width:2px;height:40px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(146,197,255,.95),rgba(255,255,255,0));box-shadow:0 0 12px rgba(120,174,255,.16);opacity:.62;transform:rotate(9deg);animation:ambientRain var(--dur,1.4s) linear infinite;animation-delay:var(--delay,0s)}
-@keyframes ambientRain{0%{transform:translate3d(var(--x0,0),-60px,0) rotate(10deg);opacity:0}12%{opacity:.72}100%{transform:translate3d(var(--x1,18px),110%,0) rotate(10deg);opacity:0}}
-/* PARTICULATES */
-.layer-pm .ambient-item{width:var(--size,5px);height:var(--size,5px);border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.9),rgba(138,189,228,.92) 35%,rgba(77,119,166,.72) 70%,rgba(77,119,166,0));box-shadow:0 0 14px rgba(132,173,219,.2);opacity:.36;animation:ambientFloat var(--dur,11s) ease-in-out infinite;animation-delay:var(--delay,0s)}
-@keyframes ambientFloat{0%{transform:translate3d(var(--x0,0),var(--y0,0),0) scale(.7);opacity:0}12%{opacity:.32}50%{transform:translate3d(var(--x1,18px),var(--y1,-26px),0) scale(1)}100%{transform:translate3d(var(--x2,-12px),var(--y2,26px),0) scale(.82);opacity:0}}
-/* AIR QUALITY */
-.layer-aqi .ambient-item{width:116px;height:116px;border-radius:50%;background:radial-gradient(circle,rgba(255,220,98,.28),rgba(255,134,49,.18) 36%,rgba(233,68,68,.10) 64%,rgba(233,68,68,0) 74%);filter:blur(1.5px);opacity:.22;animation:ambientPulse var(--dur,9s) ease-in-out infinite;animation-delay:var(--delay,0s)}
-@keyframes ambientPulse{0%{transform:translate3d(var(--x0,0),var(--y0,0),0) scale(.55);opacity:0}18%{opacity:.22}55%{transform:translate3d(var(--x1,12px),var(--y1,-10px),0) scale(1)}100%{transform:translate3d(var(--x2,-8px),var(--y2,18px),0) scale(.74);opacity:0}}
-@media (max-width:1100px){.ambient-pane{width:14%;min-width:72px}}
-@media (max-width:860px){.ambient-sides{display:none}}
 .leaflet-container{font-family:var(--font);background:var(--mapbg)}
 .ovl{position:absolute;z-index:900}
 .atlas-index{top:19px;left:19px;display:flex;gap:7px;align-items:center;font-size:9px;letter-spacing:.13em;font-weight:800;border-radius:99px;color:#effffc;
@@ -1453,8 +1430,19 @@ button,input,select{font-family:var(--font)}
  .time {max-width:100%;width:100%;margin:0}.legend {min-width:0}
 }
 </style>
+<style id="vai-page-weather">
+/* Decorative weather lives on the page, never inside the Leaflet map. */
+html {background:var(--paper)}
+body {isolation:isolate;background:var(--paper)}
+#weatherBackdrop {position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;display:block}
+.app {position:relative;z-index:1;background:transparent}
+.bar,.mapwrap,.panel,.time {background-color:var(--panel)}
+#weatherBackdrop[hidden] {display:none!important}
+@media(max-width:1100px),(prefers-reduced-motion:reduce) {#weatherBackdrop {display:none!important}}
+</style>
 </head>
 <body>
+<canvas id="weatherBackdrop" aria-hidden="true" hidden></canvas>
 <div class="app" id="app">
 
   <header class="bar">
@@ -1478,10 +1466,6 @@ button,input,select{font-family:var(--font)}
   <main class="stage">
     <section class="mapwrap" aria-label="Forecast map">
       <div id="map"></div>
-      <div class="ambient-sides layer-wind" id="ambientSides" aria-hidden="true">
-        <div class="ambient-pane ambient-left" id="ambientLeft"></div>
-        <div class="ambient-pane ambient-right" id="ambientRight"></div>
-      </div>
       <div class="ovl atlas-index" aria-hidden="true"><span class="ping"></span> ECMWF IFS 9 KM <span class="slash">/</span> <span id="areaTag">MALDIVES</span></div>
       <nav class="ovl layers" id="layers" aria-label="Map layer"></nav>
       <div class="ovl tools">
@@ -1503,6 +1487,7 @@ button,input,select{font-family:var(--font)}
             <label><input type="radio" name="basemap" value="satellite"> Satellite</label>
             <label><input type="radio" name="basemap" value="none"> None</label>
           </fieldset>
+          <label title="Illustrative weather effects based on the selected forecast point and time"><input type="checkbox" id="optBackdrop" checked> Background weather animation</label>
           <label class="rng">Colour layer strength <input type="range" id="optAlpha" min="35" max="100" step="5" value="80"></label>
         </div>
       </div>
@@ -1701,65 +1686,9 @@ $('#optAlpha').oninput=e=>{alpha=e.target.value/100;fieldLayer&&fieldLayer.setOp
 L.rectangle(bounds,{color:'#0b5661',weight:1,opacity:.45,fill:false,dashArray:'4 6',interactive:false}).addTo(map);
 
 /* layers + legend */
-function setAmbientScene(){
-  const box=$('#ambientSides'),L=$('#ambientLeft'),R=$('#ambientRight');
-  if(!box||!L||!R) return;
-  box.className='ambient-sides layer-'+(layer==='aqi'?'aqi':layer);
-  L.innerHTML=''; R.innerHTML='';
-  const side=(host,type,count,flip)=>{
-    for(let i=0;i<count;i++){
-      const el=document.createElement('span');el.className='ambient-item';
-      const top=(Math.random()*94+2).toFixed(1)+'%'; el.style.top=top;
-      if(type==='wind'){
-        const w=(42+Math.random()*88).toFixed(0)+'px'; el.style.width=w;
-        el.style.left=(flip? 8+Math.random()*18 : 6+Math.random()*16)+'%';
-        el.style.setProperty('--dur',(4.5+Math.random()*5).toFixed(2)+'s');
-        el.style.setProperty('--delay',(-Math.random()*8).toFixed(2)+'s');
-        el.style.setProperty('--x0', (flip?'-16px':'-10px'));
-        el.style.setProperty('--x1', (flip?'-36px':'42px'));
-        el.style.setProperty('--y0', (Math.random()*10-5).toFixed(0)+'px');
-        el.style.setProperty('--y1', (Math.random()*18-9).toFixed(0)+'px');
-      }else if(type==='rain'){
-        const h=(26+Math.random()*34).toFixed(0)+'px'; el.style.height=h;
-        el.style.left=(Math.random()*86).toFixed(1)+'%';
-        el.style.setProperty('--dur',(1.0+Math.random()*1.1).toFixed(2)+'s');
-        el.style.setProperty('--delay',(-Math.random()*2).toFixed(2)+'s');
-        el.style.setProperty('--x1', (flip?-10:10)+'px');
-      }else if(type==='pm'){
-        const size=(3+Math.random()*7).toFixed(1)+'px'; el.style.setProperty('--size',size);
-        el.style.left=(Math.random()*88).toFixed(1)+'%';
-        el.style.setProperty('--dur',(8+Math.random()*8).toFixed(2)+'s');
-        el.style.setProperty('--delay',(-Math.random()*10).toFixed(2)+'s');
-        el.style.setProperty('--x0',(Math.random()*18-9).toFixed(0)+'px');
-        el.style.setProperty('--y0',(Math.random()*18-9).toFixed(0)+'px');
-        el.style.setProperty('--x1',(Math.random()*26-13).toFixed(0)+'px');
-        el.style.setProperty('--y1',(-12-Math.random()*18).toFixed(0)+'px');
-        el.style.setProperty('--x2',(Math.random()*26-13).toFixed(0)+'px');
-        el.style.setProperty('--y2',(14+Math.random()*18).toFixed(0)+'px');
-      }else{
-        el.style.left=(Math.random()*55 + (flip?5:30)).toFixed(1)+'%';
-        el.style.top=(Math.random()*84+4).toFixed(1)+'%';
-        el.style.setProperty('--dur',(6.5+Math.random()*5).toFixed(2)+'s');
-        el.style.setProperty('--delay',(-Math.random()*7).toFixed(2)+'s');
-        el.style.setProperty('--x0',(Math.random()*10-5).toFixed(0)+'px');
-        el.style.setProperty('--y0',(Math.random()*12-6).toFixed(0)+'px');
-        el.style.setProperty('--x1',(Math.random()*14-7).toFixed(0)+'px');
-        el.style.setProperty('--y1',(-10-Math.random()*10).toFixed(0)+'px');
-        el.style.setProperty('--x2',(Math.random()*16-8).toFixed(0)+'px');
-        el.style.setProperty('--y2',(12+Math.random()*10).toFixed(0)+'px');
-      }
-      host.appendChild(el);
-    }
-  };
-  if(layer==='wind'){side(L,'wind',14,0);side(R,'wind',14,1);}
-  else if(layer==='rain'){side(L,'rain',18,0);side(R,'rain',18,1);}
-  else if(layer==='pm'){side(L,'pm',14,0);side(R,'pm',14,1);}
-  else if(layer==='aqi'){side(L,'aqi',6,0);side(R,'aqi',6,1);}
-}
-
 function drawLayers(){
   $('#layers').innerHTML=['wind','rain','pm','aqi'].filter(id=>LAYERS[id]).map(id=>[id,LAYERS[id]]).map(([id,L])=>`<button data-l="${id}" aria-pressed="${id===layer}"><i style="background:${L.cats?`conic-gradient(${AQI.slice(0,4).map((c,q)=>`${c[2]} ${q*25}% ${q*25+25}%`).join(',')})`:rampCss(L)}"></i>${L.short}</button>`).join('');
-  document.querySelectorAll('#layers button').forEach(b=>b.onclick=()=>{layer=b.dataset.l;drawLayers();drawLegend();setAmbientScene();drawField();warm();});
+  document.querySelectorAll('#layers button').forEach(b=>b.onclick=()=>{layer=b.dataset.l;drawLayers();drawLegend();drawField();warm();});
 }
 function drawLegend(){
   const Ly=LAYERS[layer],pos=v=>gam(Ly,v)*100;
@@ -2045,10 +1974,103 @@ if(typeof ResizeObserver==='function'){
   let lastMapSize='';
   new ResizeObserver(()=>{const el=$('#map'),size=el.clientWidth+'x'+el.clientHeight;if(size===lastMapSize||!el.clientWidth||!el.clientHeight)return;const first=!lastMapSize;lastMapSize=size;map.invalidateSize({pan:false,debounceMoveend:true});if(first){map.fitBounds(wide?MV:bounds,fitPad());}}).observe($('#map'));
 }
+
+/* ---------- ambient weather in the outer page margins ---------- */
+function startPageWeather(){
+  const canvas=$('#weatherBackdrop'), control=$('#optBackdrop');
+  if(!canvas||!control)return;
+  const ctx=canvas.getContext('2d');if(!ctx)return;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const wideScreen=matchMedia('(min-width:1101px)');
+  let width=0,height=0,dpr=1,areas=[],particles=[],last=0,frame=0,scene='',geometry='';
+  const random=(a,b)=>a+Math.random()*(b-a);
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const finite=x=>typeof x==='number'&&Number.isFinite(x);
+  function clear(){ctx.clearRect(0,0,width,height);}
+  function measure(){
+    const mapRect=$('.mapwrap').getBoundingClientRect(), panelRect=$('.panel').getBoundingClientRect();
+    const header=$('.bar').getBoundingClientRect(), timeline=$('.time').getBoundingClientRect();
+    const w=window.innerWidth,h=window.innerHeight;
+    const left=Math.min(mapRect.left,panelRect.left)-10,right=Math.max(mapRect.right,panelRect.right)+10;
+    const top=Math.max(0,header.bottom), bottom=Math.min(h,Math.max(mapRect.bottom,panelRect.bottom,timeline.bottom));
+    const next=[{x:0,y:top,w:Math.max(0,left),h:bottom-top},{x:right,y:top,w:Math.max(0,w-right),h:bottom-top}].filter(a=>a.w>=48&&a.h>=100);
+    const key=JSON.stringify([w,h,next]);
+    if(key===geometry)return;
+    geometry=key;width=w;height=h;dpr=Math.min(devicePixelRatio||1,1.5);
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+    areas=next;particles=[];
+  }
+  function active(){return control.checked&&!reduced.matches&&wideScreen.matches&&!document.hidden;}
+  function spawn(a){return {a,x:random(0,a.w),y:random(0,a.h),z:random(.35,1),phase:random(0,Math.PI*2),age:random(0,8),length:random(28,100)};}
+  function wrap(p,pad=110){if(p.x<-pad)p.x=p.a.w+pad;if(p.x>p.a.w+pad)p.x=-pad;if(p.y<-pad)p.y=p.a.h+pad;if(p.y>p.a.h+pad)p.y=-pad;}
+  function update(t){
+    frame=0;if(!active()){clear();canvas.hidden=true;last=0;return;}
+    if(!geometry||t-lastMeasure>350){measure();lastMeasure=t;}
+    if(!areas.length){clear();canvas.hidden=true;last=0;frame=requestAnimationFrame(update);return;}
+    canvas.hidden=false;
+    if(last&&t-last<32){frame=requestAnimationFrame(update);return;}
+    const dt=last?Math.min(.075,(t-last)/1000):.033;last=t;clear();
+    const dark=document.documentElement.dataset.theme==='dark';
+    const data=S2||{};const get=name=>data[name]&&finite(data[name][k])?data[name][k]:null;
+    const speed=get('speed'), direction=get('dir'), rain=get('precip'), pm=get('pm25'), aqi=get('aqi');
+    const angle=(direction===null?0:direction)*Math.PI/180;
+    // Meteorological direction is FROM; particles move in the opposite direction.
+    const ux=-Math.sin(angle),uy=Math.cos(angle);
+    let strength=layer==='wind'?(speed===null?0:clamp(speed/12,0,1)):layer==='rain'?(rain===null?0:clamp(rain/Math.max(1,ivl)/8,0,1)):layer==='pm'?(pm===null?0:clamp(pm/75,0,1)):(aqi===null?0:clamp((aqi-50)/150,0,1));
+    if(layer!==scene){scene=layer;particles=[];}
+    const density=layer==='wind'?(speed&&speed>.15?18+strength*76:0):layer==='rain'?(rain&&rain>=.1?16+strength*125:0):layer==='pm'?(pm&&pm>0?4+strength*43:0):layer==='aqi'?(aqi!==null&&aqi>50?3+strength*30:0):0;
+    for(const a of areas){
+      const target=Math.min(115,Math.round(density*a.w/200*a.h/650));
+      let list=particles.filter(p=>p.a===a);while(list.length<target)list.push(spawn(a));if(list.length>target)list.length=target;
+      particles=particles.filter(p=>p.a!==a).concat(list);
+      ctx.save();ctx.beginPath();ctx.rect(a.x,a.y,a.w,a.h);ctx.clip();ctx.translate(a.x,a.y);
+      // The haze is intentionally neutral, not a second scientific colour scale.
+      if(layer==='pm'||layer==='aqi'){
+        const fog=ctx.createRadialGradient(a.w*.5,a.h*.48,0,a.w*.5,a.h*.48,Math.max(a.h*.6,a.w));
+        fog.addColorStop(0,dark?`rgba(151,175,202,${strength*.12})`:`rgba(84,110,137,${strength*.10})`);fog.addColorStop(1,'rgba(120,150,180,0)');
+        ctx.fillStyle=fog;ctx.fillRect(0,0,a.w,a.h);
+      }
+      for(const p of list){
+        p.age+=dt;
+        if(layer==='wind'){
+          const velocity=20+Math.min(180,(speed||0)*11);const drift=Math.sin(p.phase+p.age*.8)*.27;
+          const vx=(ux*Math.cos(drift)-uy*Math.sin(drift))*velocity*p.z,vy=(ux*Math.sin(drift)+uy*Math.cos(drift))*velocity*p.z;
+          p.x+=vx*dt;p.y+=vy*dt;wrap(p);
+          const len=p.length*(.42+strength*.65)*p.z;const norm=Math.hypot(vx,vy)||1,dx=vx/norm,dy=vy/norm;
+          const sx=p.x-dx*len,sy=p.y-dy*len;
+          const g=ctx.createLinearGradient(sx,sy,p.x,p.y);const alpha=(.14+.32*strength)*p.z;
+          const rgb=dark?'193,217,247':'73,112,157';g.addColorStop(0,`rgba(${rgb},0)`);g.addColorStop(.65,`rgba(${rgb},${alpha*.45})`);g.addColorStop(1,`rgba(${rgb},${alpha})`);
+          ctx.strokeStyle=g;ctx.lineWidth=.65+p.z*.85;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo(sx+dx*len*.56-dy*len*.12*Math.sin(p.phase+p.age),sy+dy*len*.56+dx*len*.12*Math.sin(p.phase+p.age),p.x,p.y);ctx.stroke();
+        }else if(layer==='rain'){
+          const vy=(220+strength*420)*p.z,vx=ux*Math.min(130,(speed||0)*9)*p.z;
+          p.x+=vx*dt;p.y+=vy*dt;wrap(p,85);const len=(14+strength*30)*p.z;
+          const sx=p.x-vx/vy*len,sy=p.y-len;const g=ctx.createLinearGradient(sx,sy,p.x,p.y);const rgb=dark?'174,207,243':'67,110,157';
+          g.addColorStop(0,`rgba(${rgb},0)`);g.addColorStop(1,`rgba(${rgb},${(.22+strength*.36)*p.z})`);
+          ctx.strokeStyle=g;ctx.lineWidth=.6+p.z*.75;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(p.x,p.y);ctx.stroke();
+        }else{
+          p.x+=(ux*7+Math.sin(p.age*.4+p.phase)*3)*dt;p.y+=(uy*7+Math.cos(p.age*.35+p.phase)*3)*dt;wrap(p,15);
+          const r=(layer==='pm'?.7:1.1)+p.z*1.7,alpha=(.08+strength*.19)*p.z;
+          ctx.fillStyle=dark?`rgba(182,202,225,${alpha})`:`rgba(77,107,138,${alpha})`;ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+    frame=requestAnimationFrame(update);
+  }
+  let lastMeasure=-Infinity;
+  function refresh(){if(frame)cancelAnimationFrame(frame);frame=0;last=0;geometry='';if(active())frame=requestAnimationFrame(update);else{clear();canvas.hidden=true;}}
+  try{control.checked=localStorage.getItem('vai-ambient-weather')!=='off';}catch(e){}
+  control.addEventListener('change',()=>{try{localStorage.setItem('vai-ambient-weather',control.checked?'on':'off');}catch(e){}refresh();});
+  window.addEventListener('resize',refresh,{passive:true});document.addEventListener('visibilitychange',refresh);
+  for(const q of [reduced,wideScreen]){if(q.addEventListener)q.addEventListener('change',refresh);else if(q.addListener)q.addListener(refresh);}
+  refresh();
+}
+
 /* ---------- start ---------- */
 const nowMs=Date.now();for(let q=0;q<N;q++)if(new Date(T[q].replace('Z',':00Z')).getTime()>=nowMs-ivl*1800e3){k=q;break;}
 if(P){document.body.classList.add('has-pm');map.attributionControl.addAttribution('Particulates: CAMS/Copernicus via Open-Meteo');}
-drawCountries();applyTheme();drawLayers();drawLegend();setAmbientScene();setMotion('streaks');islandMode();drawTicks();renderPoint();setTime(k);drawLabels();warm();
+drawCountries();applyTheme();drawLayers();drawLegend();setMotion('streaks');islandMode();drawTicks();renderPoint();setTime(k);drawLabels();warm();
+try{startPageWeather();}catch(e){console.warn("Background animation unavailable",e);}
 })();
 </script>
 </body>
