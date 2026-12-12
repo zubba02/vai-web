@@ -1738,6 +1738,7 @@ body {isolation:isolate;background:var(--paper)}
         <button class="ib" id="zoomIn" aria-label="Zoom in"><svg class="i" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button>
         <button class="ib" id="zoomOut" aria-label="Zoom out"><svg class="i" viewBox="0 0 16 16"><path d="M3 8h10"/></svg></button>
         <button class="ib" id="zoomFit" aria-label="Show the whole area"><svg class="i" viewBox="0 0 16 16"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
+        <button class="ib" id="gifBtn" aria-label="Share this map as an animated GIF" title="Share as GIF (WhatsApp)"><svg class="i" viewBox="0 0 16 16"><path d="M8 2v8M5 7l3 3 3-3M2.5 10.5v3h11v-3"/></svg></button>
         <button class="ib" id="optBtn" aria-label="Map options" aria-expanded="false"><svg class="i" viewBox="0 0 16 16"><path d="M2 4h7M12 4h2M2 8h2M7 8h7M2 12h8M13 12h1"/><circle cx="10.5" cy="4" r="1.5"/><circle cx="5.5" cy="8" r="1.5"/><circle cx="11.5" cy="12" r="1.5"/></svg></button>
         <div class="pop" id="optPop" hidden>
           <fieldset><legend>Wind drawn as</legend>
@@ -2462,6 +2463,139 @@ if('IntersectionObserver' in window){
 }
 document.addEventListener('pointerdown',e=>{if(modelInfo.open&&!modelInfo.contains(e.target))modelInfo.open=false;});
 modelInfo.addEventListener('keydown',e=>{if(e.key==='Escape'&&modelInfo.open){modelInfo.open=false;modelInfo.querySelector('summary').focus();}});
+/* ---------- share the current map view as a small animated GIF (for WhatsApp) ---------- */
+function gifLZW(min,px,B){
+  const clear=1<<min,eoi=clear+1;let size=min+1,next=eoi+1,dict=new Map(),cur=0,bits=0,blk=[];
+  const flush=()=>{if(blk.length){B(blk.length);for(const x of blk)B(x);blk=[];}};
+  const emit=c=>{cur|=c<<bits;bits+=size;while(bits>=8){blk.push(cur&255);cur>>>=8;bits-=8;if(blk.length===255)flush();}};
+  B(min);emit(clear);let prefix=px[0];
+  for(let i=1;i<px.length;i++){const kk=px[i],key=prefix<<8|kk,c=dict.get(key);
+    if(c!==undefined){prefix=c;continue;}
+    emit(prefix);
+    if(next===4096){emit(clear);dict=new Map();size=min+1;next=eoi+1;}
+    else{if(next>=(1<<size))size++;dict.set(key,next++);}
+    prefix=kk;}
+  emit(prefix);emit(eoi);if(bits>0)blk.push(cur&255);flush();B(0);
+}
+function gifEncode(W,H,pal,frames,delays){
+  let buf=new Uint8Array(1<<20),n=0;
+  const B=x=>{if(n===buf.length){const b2=new Uint8Array(buf.length*2);b2.set(buf);buf=b2;}buf[n++]=x&255;},W16=x=>{B(x);B(x>>8);},S=t=>{for(const c of t)B(c.charCodeAt(0));};
+  S('GIF89a');W16(W);W16(H);B(0xF7);B(0);B(0);for(let i=0;i<768;i++)B(pal[i]||0);
+  B(0x21);B(0xFF);B(11);S('NETSCAPE2.0');B(3);B(1);W16(0);B(0);          // loop forever
+  frames.forEach((px,f)=>{B(0x21);B(0xF9);B(4);B(0);W16(delays[f]);B(0);B(0);
+    B(0x2C);W16(0);W16(0);W16(W);W16(H);B(0);gifLZW(8,px,B);});
+  B(0x3B);return buf.slice(0,n);
+}
+/* one 256-colour palette for all frames (median cut on a 15-bit histogram) */
+function gifPalette(datas){
+  const hist=new Uint32Array(32768),bin=(d,o)=>(d[o]>>3)<<10|(d[o+1]>>3)<<5|d[o+2]>>3;
+  for(const d of datas)for(let o=0;o<d.length;o+=4)hist[bin(d,o)]++;
+  const bins=[];for(let c=0;c<32768;c++)if(hist[c])bins.push(c);
+  const ch=[c=>c>>10,c=>c>>5&31,c=>c&31];
+  const stats=bx=>{const mn=[31,31,31],mx=[0,0,0];let cnt=0;for(let i=bx.a;i<bx.b;i++){const c=bins[i];for(let z=0;z<3;z++){const v=ch[z](c);if(v<mn[z])mn[z]=v;if(v>mx[z])mx[z]=v;}cnt+=hist[c];}
+    bx.n=cnt;bx.r=[mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]];return bx;};
+  const boxes=[stats({a:0,b:bins.length})];
+  while(boxes.length<256){let best=null,score=0;
+    for(const bx of boxes){if(bx.b-bx.a<2)continue;const sc=Math.max(...bx.r)*Math.sqrt(bx.n);if(sc>score){score=sc;best=bx;}}
+    if(!best)break;
+    const key=ch[best.r.indexOf(Math.max(...best.r))],part=bins.slice(best.a,best.b).sort((x,y)=>key(x)-key(y));
+    for(let i=0;i<part.length;i++)bins[best.a+i]=part[i];
+    let acc=0,m=best.a;for(;m<best.b-1;m++){acc+=hist[bins[m]];if(acc>=best.n/2)break;}
+    const cut=Math.max(best.a+1,Math.min(best.b-1,m+1)),nb={a:cut,b:best.b};best.b=cut;stats(best);stats(nb);boxes.push(nb);}
+  const pal=new Uint8Array(768),cols=boxes.map((bx,p)=>{const s=[0,0,0];for(let i=bx.a;i<bx.b;i++){const c=bins[i],h=hist[c];for(let z=0;z<3;z++)s[z]+=(ch[z](c)*8+4)*h;}
+    const c3=s.map(v=>Math.round(v/bx.n));pal.set(c3,p*3);return c3;});
+  const lut=new Uint8Array(32768);
+  for(const c of bins){const r=ch[0](c)*8+4,g=ch[1](c)*8+4,b=ch[2](c)*8+4;let bi=0,bd=1e9;
+    cols.forEach((q,p)=>{const d=(q[0]-r)**2+(q[1]-g)**2+(q[2]-b)**2;if(d<bd){bd=d;bi=p;}});lut[c]=bi;}
+  return {pal,map:d=>{const px=new Uint8Array(d.length/4);for(let p=0,o=0;p<px.length;p++,o+=4)px[p]=lut[bin(d,o)];return px;}};
+}
+const loadImg=url=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=url;});
+async function makeGif(){
+  const css=getComputedStyle(root),cs=(n,d)=>css.getPropertyValue(n).trim()||d,dark=theme==='dark';
+  const bg=cs('--mapbg','#123841'),paper=cs('--paper','#091d27'),ink=cs('--ink','#102e3b'),ink2=cs('--ink2','#55717e'),font=cs('--font','Arial, Helvetica, sans-serif');
+  const ms=map.getSize(),W=480,s=W/ms.x,full=Math.round(ms.y*s),mh=Math.min(full,Math.round(W*1.25)),oy=(full-mh)/2,hh=46,lh=56,H=hh+mh+lh;
+  const P2=(la,lo)=>{const p=map.latLngToContainerPoint([la,lo]);return[p.x*s,p.y*s-oy+hh];};
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});
+  /* coastline, islands and labels: drawn once */
+  const ov=document.createElement('canvas');ov.width=W;ov.height=H;const o=ov.getContext('2d');
+  o.beginPath();o.rect(0,hh,W,mh);o.clip();o.lineJoin='round';
+  const ring=r=>{r.forEach(([lo,la],q)=>{const p=P2(la,lo);q?o.lineTo(p[0],p[1]):o.moveTo(p[0],p[1]);});o.closePath();};
+  if($('#optCoast').checked){o.beginPath();COAST.forEach(ring);o.fillStyle='rgba(246,239,217,.22)';o.fill();
+    o.strokeStyle='rgba(255,255,255,.75)';o.lineWidth=2.4;o.stroke();o.strokeStyle='#0d2b3e';o.lineWidth=1;o.stroke();}
+  if(ISL&&showIsl){
+    if(map.getZoom()>=9){o.beginPath();ISL.features.forEach(f=>{const g=f.geometry;if(!g)return;(g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[]).forEach(pl=>pl.forEach(ring));});
+      o.fillStyle='#f6efd9';o.fill('evenodd');o.strokeStyle='#0d2b3e';o.lineWidth=.8;o.stroke();}
+    else{o.fillStyle='rgba(13,43,62,.8)';ISL.features.forEach(f=>{const p=P2(f.properties.lat,f.properties.lon);o.fillRect(p[0]-1,p[1]-1,2,2);});}
+  }
+  const halo=(t,px,py,f,col,al='left')=>{o.font=f;o.textAlign=al;o.textBaseline='middle';o.lineWidth=3;o.lineJoin='round';
+    o.strokeStyle=dark?'rgba(0,0,0,.7)':'rgba(255,255,255,.9)';o.strokeText(t,px,py);o.fillStyle=col;o.fillText(t,px,py);};
+  if($('#optCoast').checked)COUNTRY.forEach(cn=>{const p=P2(cn.lat,cn.lon);halo(cn.name,p[0],p[1],`700 ${cn.small?9:10}px ${font}`,dark?'#dce7f4':'#102033','center');});
+  if(showIsl){const z=map.getZoom(),maxRank=z<7.5?2:z<8.5?3:z<9.5?4:5,minA=z>=12?0:z>=11?.03:z>=10?.15:.4,boxes=[];let cnt=0;
+    for(const cd of labelCands){if(cnt>=30)break;if(cd.rank>maxRank||(cd.rank===5&&cd.area<minA))continue;
+      if(z<9&&(cd.name==='Hulhulé'||cd.name==='Hulhumalé'))continue;   /* too close to Malé at GIF size */
+      const p=P2(cd.lat,cd.lon);if(p[0]<0||p[0]>W||p[1]<hh||p[1]>hh+mh)continue;
+      const f=`${cd.rank<=1?700:600} ${cd.rank<=1?11:10}px ${font}`;o.font=f;const w=o.measureText(cd.name).width,al=cd.anchor==='left'?'right':cd.anchor==='right'?'left':'center';
+      const tx=cd.anchor==='left'?p[0]-6:cd.anchor==='right'?p[0]+6:p[0],ty=cd.anchor==='top'?p[1]-10:p[1];
+      const bx=al==='right'?[tx-w,ty-7,tx,ty+7]:al==='left'?[tx,ty-7,tx+w,ty+7]:[tx-w/2,ty-7,tx+w/2,ty+7];
+      if(cd.rank>0&&boxes.some(b=>bx[0]<b[2]+3&&bx[2]+3>b[0]&&bx[1]<b[3]+1&&bx[3]+1>b[1]))continue;boxes.push(bx);cnt++;
+      if(cd.dot){o.fillStyle=dark?'#ebf2f8':'#0d2b3e';o.beginPath();o.arc(p[0],p[1],2.2,0,7);o.fill();}
+      halo(cd.name,tx,ty,f,dark?'#ebf2f8':'#102033',al);}
+  }
+  const na=P2(bounds[1][0],bounds[0][1]),se=P2(bounds[0][0],bounds[1][1]),Ly=LAYERS[layer];
+  const cell=Math.abs(P2(0,dLon)[0]-P2(0,0)[0]),stride=Math.max(1,Math.ceil(30/Math.max(.1,cell)));
+  const datas=[],cam=layer==='pm'||layer==='aqi';
+  /* start at the current hour, like the page does */
+  let q0=0;const nowT=Date.now();for(let q=0;q<N;q++)if(new Date(T[q].replace('Z',':00Z')).getTime()>=nowT-ivl*1800e3){q0=q;break;}
+  if(N-q0<4)q0=Math.max(0,N-4);
+  for(let q=q0;q<N;q++){
+    const im=await loadImg(fieldImage(layer,q));
+    x.fillStyle=bg;x.fillRect(0,0,W,H);
+    x.save();x.beginPath();x.rect(0,hh,W,mh);x.clip();x.globalAlpha=alpha;x.imageSmoothingEnabled=true;
+    x.drawImage(im,na[0],na[1],se[0]-na[0],se[1]-na[1]);x.globalAlpha=1;x.drawImage(ov,0,0);
+    if(layer==='wind'&&motion!=='off'){const f=F.fields[q];x.lineCap='round';x.lineJoin='round';
+      for(let j=stride>>1;j<ny;j+=stride)for(let i=stride>>1;i<nx;i+=stride){const p=P2(G.lats[j],G.lons[i]);if(p[0]<-10||p[0]>W+10||p[1]<hh-10||p[1]>hh+mh+10)continue;
+        const u=val(f,'u',j,i),v=val(f,'v',j,i);if(u==null||v==null)continue;const a=Math.atan2(u,v),len=Math.min(9,3+Math.hypot(u,v)*.5);
+        x.save();x.translate(p[0],p[1]);x.rotate(a);x.beginPath();x.moveTo(0,len);x.lineTo(0,-len);x.moveTo(-3.2,-len+4);x.lineTo(0,-len);x.lineTo(3.2,-len+4);
+        x.strokeStyle=dark?'#0b2c3a':'#ffffff';x.lineWidth=3.4;x.stroke();x.strokeStyle=dark?'#e9fffb':'#0d2b3e';x.lineWidth=1.5;x.stroke();x.restore();}}
+    x.restore();
+    /* header */
+    const d=local(T[q]);x.fillStyle=paper;x.fillRect(0,0,W,hh);x.textBaseline='alphabetic';
+    x.fillStyle=ink;x.textAlign='left';x.font=`800 19px ${font}`;x.fillText('vai.',12,23);
+    x.font=`600 11px ${font}`;x.fillStyle=ink2;x.fillText(`${Ly.name} · ${cam?'CAMS':'ECMWF IFS 9 km'}`,12,39);
+    x.textAlign='right';x.fillStyle=ink;x.font=`800 19px ${font}`;x.fillText(`${pad(d.getUTCHours())}:00`,W-12,23);
+    x.font=`600 11px ${font}`;x.fillStyle=ink2;x.fillText(`${DOWL[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]} · Maldives time`,W-12,39);
+    /* progress line + legend */
+    const y0=hh+mh;x.fillStyle=paper;x.fillRect(0,y0,W,lh);x.fillStyle=ink2;x.globalAlpha=.35;x.fillRect(0,y0,W,2);x.globalAlpha=1;
+    x.fillStyle=dark?'#62bfea':'#187a74';x.fillRect(0,y0,W*(q-q0+1)/(N-q0),2);
+    const bx0=12,bw=W-24,by=y0+9;x.textAlign='center';x.font=`600 10px ${font}`;
+    if(Ly.cats){const wq=bw/AQI.length;AQI.forEach((ct,i)=>{x.fillStyle=ct[2];x.fillRect(bx0+i*wq,by,wq,10);x.fillStyle=ink;x.fillText(ct[1].replace('Unhealthy for sensitive groups','Sensitive').replace('Very unhealthy','V. unhealthy'),bx0+(i+.5)*wq,by+23);});}
+    else{const gr=x.createLinearGradient(bx0,0,bx0+bw,0);Ly.ramp.forEach((h,i,a)=>gr.addColorStop(i/(a.length-1),h));x.fillStyle=gr;x.fillRect(bx0,by,bw,10);
+      x.fillStyle=ink;Ly.ticks.forEach((t,i,a)=>{const tx=bx0+gam(Ly,t)*bw;x.textAlign=i===0?'left':i===a.length-1?'right':'center';x.fillText(t+(i===a.length-1?'+':''),Math.min(Math.max(tx,bx0),bx0+bw),by+23);});}
+    x.font=`500 9.5px ${font}`;x.fillStyle=ink2;x.textAlign='left';x.fillText(Ly.unit,bx0,y0+49);
+    x.textAlign='right';x.fillText(cam?'CAMS/Copernicus via Open-Meteo · © ECMWF CC BY 4.0':'© ECMWF, CC BY 4.0',bx0+bw,y0+49);
+    datas.push(x.getImageData(0,0,W,H).data);
+    await new Promise(r=>setTimeout(r,0));
+  }
+  const qz=gifPalette(datas),frames=datas.map(qz.map),delays=frames.map((_,q,a)=>q===a.length-1?180:70);
+  return new Blob([gifEncode(W,H,qz.pal,frames,delays)],{type:'image/gif'});
+}
+let gifCache=null;
+$('#gifBtn').onclick=async()=>{
+  const btn=$('#gifBtn');if(btn.disabled)return;
+  const c=map.getCenter(),key=[layer,theme,motion,alpha,map.getZoom(),c.lat.toFixed(3),c.lng.toFixed(3),map.getSize().x,map.getSize().y,$('#optCoast').checked,showIsl].join('|');
+  const r=new Date(M.run.replace('Z',':00Z')),name=`vai-${layer}-${r.getUTCFullYear()}${pad(r.getUTCMonth()+1)}${pad(r.getUTCDate())}-${pad(r.getUTCHours())}z.gif`;
+  let file=gifCache&&gifCache.key===key?gifCache.file:null;
+  if(!file){btn.disabled=true;btn.setAttribute('aria-busy','true');const t0=btn.title;btn.title='Making the GIF…';
+    try{file=new File([await makeGif()],name,{type:'image/gif'});gifCache={key,file};}
+    catch(e){console.error('GIF failed',e);alert('Sorry, the GIF could not be made in this browser.');return;}
+    finally{btn.disabled=false;btn.removeAttribute('aria-busy');btn.title=t0;}}
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:'vai. forecast'});return;}
+    catch(e){if(e.name==='AbortError')return;}   /* e.g. too long since the tap: fall back to download */
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+
 /* ---------- start ---------- */
 const nowMs=Date.now();for(let q=0;q<N;q++)if(new Date(T[q].replace('Z',':00Z')).getTime()>=nowMs-ivl*1800e3){k=q;break;}
 if(P){document.body.classList.add('has-pm');map.attributionControl.addAttribution('Particulates: CAMS/Copernicus via Open-Meteo');}
